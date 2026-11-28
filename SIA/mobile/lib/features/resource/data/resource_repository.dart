@@ -129,9 +129,9 @@ class ResourceRepository {
     }
 
     final params = <String, String>{
-      if (query != null && query.trim().isNotEmpty) 'search': query.trim(),
+      if (query != null && query.trim().isNotEmpty) 'query': query.trim(),
       if (courseId != null) 'courseId': courseId.toString(),
-      if (fileType != null && fileType != 'همه') 'type': fileType,
+      if (fileType != null && fileType != 'همه') 'fileType': fileType,
     };
 
     final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.resourcesPath}')

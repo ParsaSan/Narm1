@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../features/course/presentation/course_list_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/profile/screens/student_profile_screen.dart';
-import 'placeholder_page.dart';
 import '../../features/resource/presentation/resource_bank_screen.dart';
+import 'placeholder_page.dart';
 
 class _Tab {
   const _Tab(this.label, this.icon, this.selectedIcon, this.page);
@@ -26,6 +26,7 @@ class MainLayout extends StatefulWidget {
 
 class _MainLayoutState extends State<MainLayout> {
   int _index = 0;
+  int _dashboardRefreshKey = 0;
 
   /// هر تب فقط وقتی اولین بار باز شد ساخته می‌شود
   /// تا همه‌ی صفحه‌ها هم‌زمان از سرور داده نگیرند.
@@ -33,7 +34,8 @@ class _MainLayoutState extends State<MainLayout> {
 
   static const _tabs = <_Tab>[
     _Tab('داشبورد', Icons.home_outlined, Icons.home_rounded, DashboardScreen()),
-    _Tab('دروس', Icons.menu_book_outlined, Icons.menu_book_rounded, CourseListScreen()),
+    _Tab('دروس', Icons.menu_book_outlined, Icons.menu_book_rounded,
+        CourseListScreen()),
     _Tab('تکالیف', Icons.assignment_outlined, Icons.assignment_rounded,
         PlaceholderPage(title: 'تکالیف', icon: Icons.assignment_rounded)),
     _Tab('منابع', Icons.library_books_outlined, Icons.library_books_rounded,
@@ -49,12 +51,20 @@ class _MainLayoutState extends State<MainLayout> {
         index: _index,
         children: [
           for (var i = 0; i < _tabs.length; i++)
-            _opened.contains(i) ? _tabs[i].page : const SizedBox.shrink(),
+            if (!_opened.contains(i))
+              const SizedBox.shrink()
+            else if (i == 0)
+              DashboardScreen(key: ValueKey(_dashboardRefreshKey))
+            else
+              _tabs[i].page,
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() {
+          if (i == 0 && _index != 0) {
+            _dashboardRefreshKey++;
+          }
           _index = i;
           _opened.add(i);
         }),
