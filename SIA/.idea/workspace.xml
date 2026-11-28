@@ -4,14 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="jwt changes">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/controller/ResourceController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/controller/ResourceController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/FileStorageService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/FileStorageService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/ResourceService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/ResourceService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/security/JwtAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/security/JwtAuthenticationFilter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" afterDir="false" />
-    </list>
+    <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="last changes" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -128,7 +121,8 @@
     <MESSAGE value="Merge pull request #19 from ParsaSan/Alko&#10;&#10;fix: sync real course IDs with recent visits and finalize dashboard" />
     <MESSAGE value="Merge pull request #25 from ParsaSan/zarei&#10;&#10;upload new sprint" />
     <MESSAGE value="jwt changes" />
-    <option name="LAST_COMMIT_MESSAGE" value="jwt changes" />
+    <MESSAGE value="last changes" />
+    <option name="LAST_COMMIT_MESSAGE" value="last changes" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
