@@ -54,7 +54,7 @@ class ResourceItem {
       uploaderId: (json['uploaderId'] as num?)?.toInt() ?? 0,
       uploaderName: (json['uploaderName'] ?? json['uploader'] ?? 'کاربر')
           .toString(),
-      format: (json['format'] ?? json['fileFormat'] ?? 'pdf')
+      format: (json['fileType'] ?? json['format'] ?? json['fileFormat'] ?? 'pdf')
           .toString()
           .toLowerCase(),
       sizeBytes: (json['sizeBytes'] ?? json['fileSize'] ?? json['size'] ?? 0)
@@ -62,7 +62,9 @@ class ResourceItem {
           ? ((json['sizeBytes'] ?? json['fileSize'] ?? json['size']) as num)
           .toInt()
           : 0,
-      isPublic: json['isPublic'] == true,
+            isPublic: json['isPublic'] is bool
+              ? json['isPublic'] as bool
+              : (json['visibility'] ?? '').toString().toUpperCase() == 'PUBLIC',
     );
   }
 }

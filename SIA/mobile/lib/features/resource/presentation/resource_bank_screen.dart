@@ -10,6 +10,7 @@ import '../data/resource_model.dart';
 import '../data/resource_repository.dart';
 import '../upload/upload_resource_screen.dart';
 import 'widgets/resource_card.dart';
+import '../../../core/utils/file_saver.dart';
 
 /// صفحه بانک جزوه‌ها، جست‌وجو، فیلتر و دانلود امن (اسپرینت ۲)
 class ResourceBankScreen extends StatefulWidget {
@@ -103,14 +104,21 @@ class _ResourceBankScreenState extends State<ResourceBankScreen> {
 
     try {
       final currentUserId = authController.user?.id;
+      final bytes =
       await _repo.downloadResource(item, currentUserId: currentUserId);
+      final fileName = buildSafeFileName(item.title, item.format);
+      final savedPath = await saveAndOpenFile(
+        bytes: bytes,
+        fileName: fileName,
+      );
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.teamBg,
+          duration: const Duration(seconds: 4),
           content: Text(
-            'جزوه «${item.title}» (${item.formattedSize}) با موفقیت دانلود شد.',
+            'فایل با موفقیت ذخیره شد:\n$savedPath',
             style: const TextStyle(color: AppColors.teamIcon),
           ),
         ),
@@ -123,6 +131,17 @@ class _ResourceBankScreenState extends State<ResourceBankScreen> {
           content: Text(
             e.message,
             style: const TextStyle(color: AppColors.error),
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: AppColors.errorBg,
+          content: Text(
+            'خطا در ذخیره فایل روی دستگاه رخ داد.',
+            style: TextStyle(color: AppColors.error),
           ),
         ),
       );

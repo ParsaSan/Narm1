@@ -18,8 +18,6 @@ class ResourceRepository {
 
   final http.Client _client;
 
-  /// ⚠️ موقت: تا زمان آماده شدن اندپوینت‌های /api/resources در بک‌اند روی true بماند.
-  /// پس از پوش شدن بک‌اند ۱ و ۲، فقط این مقدار را false کنید.
   static bool useMockData = false;
 
   // داده‌های آزمایشی موقت برای تست کامل صفحه و سناریوی ارائه
@@ -129,9 +127,9 @@ class ResourceRepository {
     }
 
     final params = <String, String>{
-      if (query != null && query.trim().isNotEmpty) 'search': query.trim(),
+      if (query != null && query.trim().isNotEmpty) 'query': query.trim(),
       if (courseId != null) 'courseId': courseId.toString(),
-      if (fileType != null && fileType != 'همه') 'type': fileType,
+      if (fileType != null && fileType != 'همه') 'fileType': fileType,
     };
 
     final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.resourcesPath}')
@@ -317,6 +315,7 @@ class ResourceRepository {
         'اتصال به سرور برقرار نشد. مطمئن شوید بک‌اند روشن است.',
       );
     }
+
 
     if (response.statusCode >= 200 && response.statusCode < 300) return;
 

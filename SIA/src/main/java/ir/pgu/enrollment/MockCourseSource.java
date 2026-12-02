@@ -12,16 +12,30 @@ import java.util.Map;
 @Profile("!prod")
 public class MockCourseSource implements CourseSource {
 
+    // ───── کاربر اول: 4030711384 ─────
     private static final List<String> CURRENT_CODES = List.of(
             "110711306", "110711308", "110711305",
             "1107009", "1107015", "1107012");
 
-    // نمونه: دروس پاس‌شده‌ی ترم‌های قبل
     private static final List<String> PASSED_CODES = List.of(
             "1107053", "1107054", "1107005", "1107088", "711301", "110711302", "1107064");
 
-    private static final Map<String, List<EnrolledCourseInfo>> DATA = Map.of(
-            "4030711384", build(CURRENT_CODES, PASSED_CODES));
+    // ───── کاربر دوم: 4040711321 (امیر محمدی) ─────
+    private static final List<String> CURRENT_2 = List.of(
+            "110711305", "110711308", "110711306");
+    private static final List<String> PASSED_2 = List.of(
+            "1107009", "110711309", "1107015", "1107012");
+
+    // ───── کاربر سوم: 4040711355 (سارا کریمی) ─────
+    private static final List<String> CURRENT_3 = List.of(
+            "1107054", "110711302", "1107005");
+    private static final List<String> PASSED_3 = List.of(
+            "1107053", "1107088", "711301");
+
+    private static final Map<String, List<EnrolledCourseInfo>> DATA = Map.ofEntries(
+            Map.entry("4030711384", build(CURRENT_CODES, PASSED_CODES)),
+            Map.entry("4040711321", build(CURRENT_2, PASSED_2)),
+            Map.entry("4040711355", build(CURRENT_3, PASSED_3)));
 
     private static List<EnrolledCourseInfo> build(List<String> current, List<String> passed) {
         List<EnrolledCourseInfo> out = new ArrayList<>();

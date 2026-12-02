@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import '../../features/auth/data/auth_storage.dart';
 
 /// کلاینت HTTP که روی همه‌ی درخواست‌ها Authorization: Bearer می‌گذارد
-/// و اگر سرور 401 داد، session را پاک می‌کند.
 class AuthHttpClient extends http.BaseClient {
   AuthHttpClient([http.Client? inner]) : _inner = inner ?? http.Client();
 

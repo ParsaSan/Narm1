@@ -37,7 +37,6 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// موقع باز شدن اپ: اگر session ذخیره شده بود، برمی‌گرداند.
   Future<void> restoreSession() async {
     final data = await AuthStorage.loadUser();
     if (data == null) return;

@@ -1,3 +1,4 @@
+
 package ir.pgu.resource.controller;
 
 import ir.pgu.resource.dto.FileDownloadResult;
@@ -9,9 +10,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -32,7 +35,52 @@ public class ResourceController {
             HttpServletRequest request
     ) {
         User currentUser = resolveCurrentUser(request);
-        return ResponseEntity.ok(resourceService.searchResources(query, courseId, fileType, currentUser));
+
+        return ResponseEntity.ok(
+                resourceService.searchResources(
+                        query,
+                        courseId,
+                        fileType,
+                        currentUser
+                )
+        );
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResourceResponseDTO> upload(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("title") String title,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam("courseId") Long courseId,
+            @RequestParam(value = "isPublic", defaultValue = "true") boolean isPublic,
+            HttpServletRequest request
+    ) {
+        User currentUser = resolveCurrentUser(request);
+
+        ResourceResponseDTO response = resourceService.uploadResource(
+                file,
+                title,
+                description,
+                courseId,
+                isPublic,
+                currentUser
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            HttpServletRequest request
+    ) {
+        User currentUser = resolveCurrentUser(request);
+
+        resourceService.deleteResource(id, currentUser);
+
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}/download")
@@ -41,7 +89,11 @@ public class ResourceController {
             HttpServletRequest request
     ) {
         User currentUser = resolveCurrentUser(request);
-        FileDownloadResult result = resourceService.downloadResource(id, currentUser);
+
+        FileDownloadResult result = resourceService.downloadResource(
+                id,
+                currentUser
+        );
 
         ContentDisposition contentDisposition = ContentDisposition.attachment()
                 .filename(result.getFilename(), StandardCharsets.UTF_8)
@@ -56,6 +108,7 @@ public class ResourceController {
 
     private User resolveCurrentUser(HttpServletRequest request) {
         Object attr = request.getAttribute("currentUser");
+
         return (attr instanceof User user) ? user : null;
     }
 }

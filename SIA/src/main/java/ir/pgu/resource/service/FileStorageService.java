@@ -1,3 +1,4 @@
+
 package ir.pgu.resource.service;
 
 import jakarta.annotation.PostConstruct;
@@ -10,10 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -36,7 +38,8 @@ public class FileStorageService {
 
         } catch (IOException e) {
             throw new IllegalStateException(
-                    "Could not initialize file storage directory", e
+                    "Could not initialize file storage directory",
+                    e
             );
         }
     }
@@ -46,40 +49,39 @@ public class FileStorageService {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "فایل ارسالی خالی است"
+                    "فایل ارسالی خالی است."
             );
         }
 
         String originalFilename = file.getOriginalFilename();
-        String extension = "";
 
-        if (originalFilename != null) {
-            int dotIndex = originalFilename.lastIndexOf('.');
-
-            if (dotIndex >= 0) {
-                extension = originalFilename.substring(dotIndex).toLowerCase();
-            }
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "نام فایل معتبر نیست."
+            );
         }
+
+        int dotIndex = originalFilename.lastIndexOf('.');
+
+        if (dotIndex <= 0 || dotIndex == originalFilename.length() - 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "فایل باید پسوند معتبر داشته باشد."
+            );
+        }
+
+        String extension = originalFilename
+                .substring(dotIndex)
+                .toLowerCase(Locale.ROOT);
 
         String storedFilename = UUID.randomUUID() + extension;
 
-        try {
-            Path targetLocation = rootLocation
-                    .resolve(storedFilename)
-                    .normalize();
+        Path targetLocation = resolveSafePath(storedFilename);
 
-            if (!targetLocation.startsWith(rootLocation)) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Invalid file path"
-                );
-            }
+        try (InputStream inputStream = file.getInputStream()) {
 
-            Files.copy(
-                    file.getInputStream(),
-                    targetLocation,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
+            Files.copy(inputStream, targetLocation);
 
             return storedFilename;
 
@@ -88,55 +90,47 @@ public class FileStorageService {
 
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "خطا در ذخیره فایل"
+                    "خطا در ذخیره فایل."
             );
         }
     }
 
-    public org.springframework.core.io.Resource loadFileAsResource(String fileName) {
+    public org.springframework.core.io.Resource loadFileAsResource(
+            String fileName
+    ) {
+        Path filePath = resolveSafePath(fileName);
+
         try {
-            Path filePath = rootLocation.resolve(fileName).normalize();
-
-            if (!filePath.startsWith(rootLocation)
-                    || !rootLocation.equals(filePath.getParent())) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Invalid file path"
-                );
-            }
-
             org.springframework.core.io.Resource resource =
                     new UrlResource(filePath.toUri());
 
-            if (resource.exists() && resource.isReadable()) {
+            if (resource.exists()
+                    && resource.isReadable()
+                    && Files.isRegularFile(filePath)) {
+
                 return resource;
             }
 
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "فایل پیدا نشد"
+                    "فایل پیدا نشد."
             );
 
         } catch (IOException e) {
+            log.error("Could not load file: {}", fileName, e);
+
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "فایل پیدا نشد"
+                    "فایل پیدا نشد."
             );
         }
     }
 
     public void deleteFile(String fileName) {
+
+        Path filePath = resolveSafePath(fileName);
+
         try {
-            Path filePath = rootLocation.resolve(fileName).normalize();
-
-            if (!filePath.startsWith(rootLocation)
-                    || !rootLocation.equals(filePath.getParent())) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Invalid file path"
-                );
-            }
-
             Files.deleteIfExists(filePath);
 
         } catch (IOException e) {
@@ -144,8 +138,37 @@ public class FileStorageService {
 
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "خطا در حذف فایل"
+                    "خطا در حذف فایل."
             );
         }
+    }
+
+    private Path resolveSafePath(String fileName) {
+
+        if (fileName == null
+                || fileName.isBlank()
+                || fileName.contains("/")
+                || fileName.contains("\\")) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid file path."
+            );
+        }
+
+        Path filePath = rootLocation
+                .resolve(fileName)
+                .normalize();
+
+        if (!filePath.startsWith(rootLocation)
+                || !rootLocation.equals(filePath.getParent())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid file path."
+            );
+        }
+
+        return filePath;
     }
 }
