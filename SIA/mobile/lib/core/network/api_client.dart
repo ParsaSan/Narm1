@@ -13,7 +13,6 @@ class ApiClient {
   final http.Client _client;
 
   /// درخواست POST با بدنه‌ی JSON. پاسخ JSON را برمی‌گرداند؛
-  /// اگر پاسخ متن ساده باشد (مثل "Registration successful") نقشه‌ی خالی برمی‌گردد.
   Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body) async {
     final http.Response response;
     try {
@@ -46,7 +45,6 @@ class ApiClient {
     return _decode(response);
   }
 
-  /// بدنه همیشه با UTF-8 خوانده می‌شود تا متن فارسی خراب نشود.
   Map<String, dynamic> _decode(http.Response response) {
     if (response.bodyBytes.isEmpty) return {};
     try {

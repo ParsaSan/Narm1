@@ -2,15 +2,16 @@
 package ir.pgu.config;
 
 import ir.pgu.course.model.Course;
-import ir.pgu.course.repository.CourseDetailRepository;
 import ir.pgu.course.repository.CourseRepository;
-import ir.pgu.profile.repository.EnrolledCourseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 @Component
 @Order(1)
@@ -18,18 +19,10 @@ import java.util.List;
 public class CourseDataInitializer implements CommandLineRunner {
 
     private final CourseRepository courseRepository;
-    private final CourseDetailRepository courseDetailRepository;
-    private final EnrolledCourseRepository enrolledCourseRepository;
 
     @Override
     public void run(String... args) {
 
-        // ابتدا جداول وابسته (فرزند) را پاک می‌کنیم تا خطای Foreign Key رخ ندهد
-        enrolledCourseRepository.deleteAll();
-        courseDetailRepository.deleteAll();
-
-        // برای اینکه تمام ۱۴ درس جدید تمیز در دیتابیس جایگزین شوند
-        courseRepository.deleteAll();
 
         List<Course> defaultCourses = List.of(
 
@@ -132,8 +125,39 @@ public class CourseDataInitializer implements CommandLineRunner {
             )
         );
 
-        courseRepository.saveAll(defaultCourses);
+        // خواندن درس‌های موجود در دیتابیس
+        Map<String, Course> existingCourses = new HashMap<>();
 
-        System.out.println(">>> تمام جداول ریست شدند و ۱۴ درس با موفقیت بارگذاری شدند.");
-    }
+        for (Course course : courseRepository.findAll()) {
+            existingCourses.putIfAbsent(course.getCode(), course);
+        }
+
+        // به‌روزرسانی درس‌های موجود یا اضافه‌کردن درس‌های جدید
+        List<Course> coursesToSave = new ArrayList<>();
+
+        for (Course defaultCourse : defaultCourses) {
+
+            Course existingCourse = existingCourses.get(defaultCourse.getCode());
+
+            if (existingCourse == null) {
+                // درس جدید است
+                coursesToSave.add(defaultCourse);
+            } else {
+                // درس از قبل وجود دارد؛ فقط اطلاعاتش به‌روزرسانی می‌شود
+                existingCourse.setTitle(defaultCourse.getTitle());
+                existingCourse.setEnglishTitle(defaultCourse.getEnglishTitle());
+                existingCourse.setDescription(defaultCourse.getDescription());
+                existingCourse.setUnits(defaultCourse.getUnits());
+                existingCourse.setType(defaultCourse.getType());
+                existingCourse.setInstructor(defaultCourse.getInstructor());
+
+                // شناسه و وضعیت انتخاب درس حفظ می‌شوند
+                coursesToSave.add(existingCourse);
+            }
+        }
+
+        courseRepository.saveAll(coursesToSave);
+
+        System.out.println(">>> درس‌ها با موفقیت بررسی و به‌روزرسانی شدند.");
+            }
 }

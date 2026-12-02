@@ -5,84 +5,72 @@ import '../../../core/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/centered_form_body.dart';
-import '../../../shared/widgets/info_banner.dart';
-import '../state/auth_controller.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
-  void _enterDemo(BuildContext context) {
-    authController.loginAsDemo();
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.home,
-      (_) => false,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CenteredFormBody(
-        children: [
-          const SizedBox(height: 32),
-          const Center(child: AppLogo()),
-          const SizedBox(height: 20),
-          const Text(
-            'SIA | دستیار دانشجویی',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryLight,
+      body: Padding(
+        padding: const EdgeInsets.only(bottom: 35),
+        child: CenteredFormBody(
+          children: [
+            const SizedBox(height: 32),
+            const Center(child: AppLogo()),
+            const SizedBox(height: 20),
+
+            const Text(
+              'SIA | دستیار دانشجویی',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primaryLight,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Student Intelligent Assistant',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.accent,
-              letterSpacing: 0.3,
+
+            const SizedBox(height: 6),
+
+            const Text(
+              'Student Intelligent Assistant',
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.accent,
+                letterSpacing: 0.3,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'پلتفرم یکپارچه مدیریت دروس، منابع آموزشی، تکالیف و امتحانات کلاسی ',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13.5,
-              height: 1.9,
-              color: AppColors.textSecondary,
+
+            const SizedBox(height: 14),
+
+            const Text(
+              'پلتفرم یکپارچه مدیریت دروس، منابع آموزشی، تکالیف و امتحانات کلاسی',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.5,
+                height: 1.9,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-          
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: () => _enterDemo(context),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryDeep,
-              foregroundColor: Colors.white,
+
+            const SizedBox(height: 24),
+
+            FilledButton.icon(
+              onPressed: () {
+                Navigator.of(context).pushNamed(AppRoutes.login);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryLight,
+                foregroundColor: AppColors.onPrimaryLight,
+              ),
+              icon: const Icon(Icons.login_rounded),
+              label: const Text('ورود با شناسه دانشجویی'),
             ),
-            icon: const Icon(Icons.bolt_rounded),
-            label: const Text('ورود مستقیم نسخه دمو'),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: () {
-              Navigator.of(context).pushNamed(AppRoutes.login);
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryLight,
-              foregroundColor: AppColors.onPrimaryLight,
-            ),
-            icon: const Icon(Icons.login_rounded),
-            label: const Text('ورود با شناسه دانشجویی'),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
-

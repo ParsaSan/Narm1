@@ -4,7 +4,7 @@ import '../../core/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../features/auth/state/auth_controller.dart';
 
-/// هدر مشترک اپ: «SIA | دستیار هوشمند دانشجویی» + برچسب اسپرینت.
+/// هدر مشترک اپ: «SIA | دستیار هوشمند دانشجویی»
 /// هر صفحه‌ای که بخواهد هدر یکسان داشته باشد، کافی است بنویسد:
 ///   appBar: const SiaAppBar(),
 class SiaAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -51,15 +51,6 @@ class SiaAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         ...?actions,
-        IconButton(
-          tooltip: 'خروج',
-          icon: const Icon(Icons.logout_rounded),
-          onPressed: () {
-            authController.logout();
-            Navigator.of(context)
-                .pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
-          },
-        ),
       ],
     );
   }
