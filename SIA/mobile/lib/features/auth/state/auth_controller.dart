@@ -33,6 +33,7 @@ class AuthController extends ChangeNotifier {
       firstName: u.firstName,
       lastName: u.lastName,
       studentNumber: u.studentNumber,
+      role: u.role,
     );
     notifyListeners();
   }

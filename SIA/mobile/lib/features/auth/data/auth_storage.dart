@@ -9,6 +9,7 @@ class AuthStorage {
   static const _kFirstName = 'auth_first_name';
   static const _kLastName = 'auth_last_name';
   static const _kStudentNumber = 'auth_student_number';
+  static const _kRole = 'auth_role';
 
   static Future<void> save({
     required String token,
@@ -16,6 +17,7 @@ class AuthStorage {
     required String firstName,
     required String lastName,
     required String studentNumber,
+    String role = 'STUDENT',
   }) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(_kToken, token);
@@ -23,6 +25,7 @@ class AuthStorage {
     await p.setString(_kFirstName, firstName);
     await p.setString(_kLastName, lastName);
     await p.setString(_kStudentNumber, studentNumber);
+    await p.setString(_kRole, role);
   }
 
   static Future<String?> getToken() async =>
@@ -38,12 +41,13 @@ class AuthStorage {
       'firstName': p.getString(_kFirstName) ?? '',
       'lastName': p.getString(_kLastName) ?? '',
       'studentNumber': p.getString(_kStudentNumber) ?? '',
+      'role': p.getString(_kRole) ?? 'STUDENT',
     };
   }
 
   static Future<void> clear() async {
     final p = await SharedPreferences.getInstance();
-    for (final k in [_kToken, _kUserId, _kFirstName, _kLastName, _kStudentNumber]) {
+    for (final k in [_kToken, _kUserId, _kFirstName, _kLastName, _kStudentNumber, _kRole]) {
       await p.remove(k);
     }
   }

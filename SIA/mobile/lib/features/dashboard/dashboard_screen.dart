@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/features/auth/state/auth_controller.dart';
 import '../course/presentation/course_detail_screen.dart';
 import '../course/presentation/course_list_screen.dart';
 import '../profile/screens/student_profile_screen.dart';
@@ -26,6 +27,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadDashboardData();
+    print("==========================================================================");
+    print(authController.user?.role);
   }
 
   Future<void> _loadDashboardData() async {
@@ -38,6 +41,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final stats = await _apiService.fetchStats();
       final banners = await _apiService.fetchBanners();
       final recentCourses = await _apiService.fetchRecentCourses();
+      print("==========================================================================");
+      print(authController.user?.role);
 
       setState(() {
         _stats = stats;
