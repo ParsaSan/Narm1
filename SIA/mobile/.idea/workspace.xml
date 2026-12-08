@@ -11,10 +11,8 @@
   <component name="ChangeListManager">
     <list default="true" id="3bce45dc-a0ca-4f63-9637-bdc56f47eef6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/auth/data/auth_models.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/data/auth_models.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/auth/data/auth_storage.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/data/auth_storage.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/auth/state/auth_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/auth/state/auth_controller.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/dashboard/dashboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/dashboard/dashboard_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/network/api_client.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/network/api_client.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/network/api_exception.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/network/api_exception.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -106,7 +104,7 @@
     "io.flutter.project.isFirstOpen": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/persian/IdeaProjects/Narm1/SIA/mobile",
-    "memory.settings.postsync.last.time.stamp": "1795884395874",
+    "memory.settings.postsync.last.time.stamp": "1796767190339",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
