@@ -35,7 +35,7 @@ public class ReportController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/reports")
     public ResponseEntity<List<ReportResponse>> getReports(
             @RequestParam(required = false) ReportStatus status,
@@ -45,7 +45,7 @@ public class ReportController {
         return ResponseEntity.ok(reportService.getReports(status, currentUser));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/admin/reports/{id}")
     public ResponseEntity<ReportResponse> resolveReport(
             @PathVariable Long id,

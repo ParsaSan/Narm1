@@ -214,16 +214,6 @@ public class ReportService {
         }
     }
 
-    private void requireModerator(User currentUser) {
-        requireAuthenticated(currentUser);
-        if (currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.STAFF) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "فقط مسئول (STAFF) یا مدیر (ADMIN) به مدیریت گزارش‌ها دسترسی دارد."
-            );
-        }
-    }
-
     private String formatUserName(User user) {
         String first = user.getFirstName() == null ? "" : user.getFirstName();
         String last = user.getLastName() == null ? "" : user.getLastName();

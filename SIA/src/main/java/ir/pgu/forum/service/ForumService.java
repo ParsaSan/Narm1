@@ -283,11 +283,6 @@ public class ForumService {
                 && author.getId().equals(currentUser.getId());
     }
 
-    private boolean isModerator(User currentUser) {
-        return currentUser != null
-                && (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.STAFF);
-    }
-
     private String formatUserName(User user) {
         String first = user.getFirstName() == null ? "" : user.getFirstName();
         String last = user.getLastName() == null ? "" : user.getLastName();
