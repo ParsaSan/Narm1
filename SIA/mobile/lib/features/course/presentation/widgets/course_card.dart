@@ -46,7 +46,14 @@ class CourseCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (course.isEnrolled) ...[
+                  if (course.accessStatus == AccessStatus.passed) ...[
+                    const SizedBox(width: 8),
+                    _Badge(
+                      text: 'گذرانده',
+                      background: Colors.blue.shade100,
+                      foreground: Colors.blue.shade800,
+                    ),
+                  ] else if (course.accessStatus == AccessStatus.current) ...[
                     const SizedBox(width: 8),
                     _Badge(
                       text: 'ثبت‌نام شده',
