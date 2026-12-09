@@ -1,4 +1,3 @@
-
 package ir.pgu.security;
 
 import ir.pgu.user.model.User;
@@ -10,11 +9,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.List;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -39,7 +39,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        // No token: continue as guest
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -47,7 +46,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        // Invalid token: do not authenticate the request
         if (!jwtService.validateToken(token)) {
             filterChain.doFilter(request, response);
             return;
@@ -57,17 +55,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         User user = userRepository.findById(userId).orElse(null);
 
-        // Token is valid, but user no longer exists
-        if (user == null) {
+        if (user == null || user.getRole() == null) {
             filterChain.doFilter(request, response);
             return;
         }
+
+        SimpleGrantedAuthority authority =
+                new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(
                         user,
                         null,
-                        Collections.emptyList()
+                        List.of(authority)
                 );
 
         SecurityContextHolder.getContext()

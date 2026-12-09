@@ -1,9 +1,12 @@
+
 package ir.pgu.enrollment;
 
 import ir.pgu.course.dto.CourseResponse;
 import ir.pgu.course.model.Course;
 import ir.pgu.profile.model.AcademicStatus;
 import ir.pgu.profile.repository.EnrolledCourseRepository;
+import ir.pgu.user.model.Role;
+import ir.pgu.user.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +21,9 @@ public class EligibleCourseService {
 
     private final EnrolledCourseRepository enrolledRepository;
 
-    /** دروس مجاز برای آپلود جزوه */
+    /**
+     * دریافت درس‌های مجاز برای آپلود جزوه
+     */
     public List<CourseResponse> getEligibleCourses(Long userId) {
         return enrolledRepository
                 .findByStudentUserIdAndAcademicStatusIn(userId, ELIGIBLE)
@@ -33,9 +38,32 @@ public class EligibleCourseService {
                 .toList();
     }
 
-    /** برای استفاده‌ی Sanaz توی POST /api/resources */
+    /**
+     * بررسی مجاز بودن دانشجو برای یک درس
+     */
     public boolean isEligible(Long userId, Long courseId) {
         return enrolledRepository
-                .existsByStudentUserIdAndCourseIdAndAcademicStatusIn(userId, courseId, ELIGIBLE);
+                .existsByStudentUserIdAndCourseIdAndAcademicStatusIn(
+                        userId, courseId, ELIGIBLE);
+    }
+
+    /**
+     * بررسی دسترسی کاربر به یک درس
+     */
+    public boolean canAccess(User currentUser, Long courseId) {
+
+        if (currentUser == null || courseId == null) {
+            return false;
+        }
+
+        if (currentUser.getRole() == null) {
+            return false;
+        }
+
+        if (currentUser.getRole() == Role.ADMIN) {
+            return true;
+        }
+
+        return isEligible(currentUser.getId(), courseId);
     }
 }
