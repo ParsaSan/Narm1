@@ -31,6 +31,11 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.STUDENT;
+
+
     private LocalDateTime createdAt;
 
     @PrePersist

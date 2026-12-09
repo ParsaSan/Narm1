@@ -4,7 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="last changes" />
+    <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="last changes">
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/model/Role.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/enrollment/EligibleCourseService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/enrollment/EligibleCourseService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/security/JwtAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/security/JwtAuthenticationFilter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/user/model/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/model/User.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -14,6 +21,7 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Class" />
+        <option value="Enum" />
       </list>
     </option>
   </component>
