@@ -44,6 +44,9 @@ public class InstructorReview {
     @Column(length = 1000)
     private String comment;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean useRealName = false;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

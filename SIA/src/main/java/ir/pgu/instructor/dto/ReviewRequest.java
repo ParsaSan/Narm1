@@ -16,4 +16,9 @@ public class ReviewRequest {
 
     @Size(max = 1000, message = "متن نظر حداکثر ۱۰۰۰ کاراکتر می‌تواند باشد.")
     private String comment;
+
+    private Boolean useRealName = false;
+
+    @Size(max = 50, message = "نام مستعار حداکثر ۵۰ کاراکتر می‌تواند باشد.")
+    private String nickname;
 }

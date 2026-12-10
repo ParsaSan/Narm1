@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../features/auth/state/auth_controller.dart';
 import '../../features/course/presentation/course_list_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/profile/screens/student_profile_screen.dart';
+import '../../features/report/presentation/admin_reports_screen.dart';
 import '../../features/resource/presentation/resource_bank_screen.dart';
 import 'placeholder_page.dart';
 
@@ -14,9 +16,8 @@ class _Tab {
   final Widget page;
 }
 
-/// صفحه‌ی اصلی بعد از ورود: منوی پایین با ۵ تب.
-/// هر تب صفحه‌ی خودش را با هدر خودش نشان می‌دهد.
-/// ترتیب از راست به چپ است (اولین آیتم = سمت راست).
+/// صفحه‌ی اصلی بعد از ورود: منوی پایین.
+/// برای ADMIN تب «مدیریت گزارش‌ها» هم نمایش داده می‌شود.
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
 
@@ -28,11 +29,9 @@ class _MainLayoutState extends State<MainLayout> {
   int _index = 0;
   int _dashboardRefreshKey = 0;
 
-  /// هر تب فقط وقتی اولین بار باز شد ساخته می‌شود
-  /// تا همه‌ی صفحه‌ها هم‌زمان از سرور داده نگیرند.
   final Set<int> _opened = {0};
 
-  static const _tabs = <_Tab>[
+  static const _baseTabs = <_Tab>[
     _Tab('داشبورد', Icons.home_outlined, Icons.home_rounded, DashboardScreen()),
     _Tab('دروس', Icons.menu_book_outlined, Icons.menu_book_rounded,
         CourseListScreen()),
@@ -44,39 +43,56 @@ class _MainLayoutState extends State<MainLayout> {
         StudentProfileScreen()),
   ];
 
+  static const _adminReportsTab = _Tab(
+    'گزارش‌ها',
+    Icons.flag_outlined,
+    Icons.flag_rounded,
+    AdminReportsScreen(),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          for (var i = 0; i < _tabs.length; i++)
-            if (!_opened.contains(i))
-              const SizedBox.shrink()
-            else if (i == 0)
-              DashboardScreen(key: ValueKey(_dashboardRefreshKey))
-            else
-              _tabs[i].page,
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() {
-          if (i == 0 && _index != 0) {
-            _dashboardRefreshKey++;
-          }
-          _index = i;
-          _opened.add(i);
-        }),
-        destinations: [
-          for (final t in _tabs)
-            NavigationDestination(
-              icon: Icon(t.icon),
-              selectedIcon: Icon(t.selectedIcon),
-              label: t.label,
-            ),
-        ],
-      ),
+    return ListenableBuilder(
+      listenable: authController,
+      builder: (context, _) {
+        final isAdmin =
+            (authController.user?.role ?? '').toUpperCase() == 'ADMIN';
+        final tabs = isAdmin ? [..._baseTabs, _adminReportsTab] : _baseTabs;
+        final safeIndex = _index >= tabs.length ? 0 : _index;
+
+        return Scaffold(
+          body: IndexedStack(
+            index: safeIndex,
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                if (!_opened.contains(i))
+                  const SizedBox.shrink()
+                else if (i == 0)
+                  DashboardScreen(key: ValueKey(_dashboardRefreshKey))
+                else
+                  tabs[i].page,
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: safeIndex,
+            onDestinationSelected: (i) => setState(() {
+              if (i == 0 && safeIndex != 0) {
+                _dashboardRefreshKey++;
+              }
+              _index = i;
+              _opened.add(i);
+            }),
+            destinations: [
+              for (final t in tabs)
+                NavigationDestination(
+                  icon: Icon(t.icon),
+                  selectedIcon: Icon(t.selectedIcon),
+                  label: t.label,
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
