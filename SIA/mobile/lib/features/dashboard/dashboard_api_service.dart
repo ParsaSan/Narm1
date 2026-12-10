@@ -1,10 +1,10 @@
 import 'dart:convert';
+import '../../core/config/api_config.dart';
 import '../../core/network/auth_http_client.dart';
 import 'dashboard_models.dart';
 
 class DashboardApiService {
-  // آدرس پایه سرور بک‌اند جاوا
-  static const String baseUrl = 'http://localhost:8080/api/dashboard';
+  static String get baseUrl => '${ApiConfig.baseUrl}${ApiConfig.dashboardPath}';
 
   // ۱. دریافت آمار اولیه سامانه
   Future<DashboardStatsModel> fetchStats() async {
@@ -53,5 +53,4 @@ class DashboardApiService {
       );
     } catch (_) {}
   }
-
 }

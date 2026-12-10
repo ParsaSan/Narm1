@@ -17,6 +17,7 @@ public class CourseReviewsResponse {
     private double averageRating;
     private long totalReviews;
     private Map<Integer, Long> ratingDistribution;
+    private String myNickname;
     private ReviewResponse myReview;
     private List<ReviewResponse> reviews;
 }

@@ -18,73 +18,6 @@ class ResourceRepository {
 
   final http.Client _client;
 
-  static bool useMockData = false;
-
-  // داده‌های آزمایشی موقت برای تست کامل صفحه و سناریوی ارائه
-  static final List<ResourceItem> _mockResources = [
-    const ResourceItem(
-      id: 1,
-      title: 'جزوه کامل فصل ۱ تا ۳ ساختمان داده',
-      description: 'خلاصه نکات امتحانی و درخت‌های دودویی با مثال حل‌شده.',
-      courseId: 2,
-      courseName: 'ساختمان داده‌ها',
-      uploaderId: 0, // متعلق به کاربر دمو
-      uploaderName: 'سارا احمدی',
-      format: 'pdf',
-      sizeBytes: 2450000,
-      isPublic: true,
-    ),
-    const ResourceItem(
-      id: 2,
-      title: 'یادداشت‌های شخصی میان‌ترم الگوریتم',
-      description: 'تمرین‌های حل‌شده طراحی الگوریتم (فقط برای خودم).',
-      courseId: 3,
-      courseName: 'طراحی الگوریتم‌ها',
-      uploaderId: 0, // جزوه خصوصی کاربر دمو
-      uploaderName: 'سارا احمدی',
-      format: 'docx',
-      sizeBytes: 580000,
-      isPublic: false,
-    ),
-    const ResourceItem(
-      id: 3,
-      title: 'نمونه سوالات نهایی سیستم‌های عامل',
-      description: 'مجموعه سوالات ۵ ترم گذشته به همراه پاسخ تشریحی.',
-      courseId: 5,
-      courseName: 'سیستم‌های عامل',
-      uploaderId: 99, // متعلق به کاربر دیگر
-      uploaderName: 'علی رضایی',
-      format: 'zip',
-      sizeBytes: 5120000,
-      isPublic: true,
-    ),
-    const ResourceItem(
-      id: 4,
-      title: 'اسلایدهای نمودار کلاس UML',
-      description: 'تصویر تخته کلاس تحلیل و طراحی نرم‌افزار.',
-      courseId: 1,
-      courseName: 'مهندسی نرم‌افزار ۱',
-      uploaderId: 99,
-      uploaderName: 'مریم محمدی',
-      format: 'png',
-      sizeBytes: 920000,
-      isPublic: true,
-    ),
-    const ResourceItem(
-      id: 5,
-      title: 'جزوه خصوصی کاربر دیگر (تست امنیتی)',
-      description: 'این جزوه خصوصی کاربر ۹۹ است و نباید دیده شود.',
-      courseId: 1,
-      courseName: 'مهندسی نرم‌افزار ۱',
-      uploaderId: 99,
-      uploaderName: 'کاربر ۹۹',
-      format: 'pdf',
-      sizeBytes: 300000,
-      isPublic: false,
-    ),
-  ];
-
-  // ⚠️ فرضی؛ بعد از جواب ساناز اسم فیلدها اصلاح شود
   static const _fileField = 'file';
   static const _titleField = 'title';
   static const _descriptionField = 'description';
@@ -98,34 +31,6 @@ class ResourceRepository {
     String? fileType,
     int? currentUserId,
   }) async {
-    if (useMockData) {
-      await Future.delayed(const Duration(milliseconds: 300));
-      final q = (query ?? '').trim().toLowerCase();
-
-      return _mockResources.where((r) {
-        // شرط حریم خصوصی: فقط عمومی‌ها یا جزوه‌های خود کاربر
-        final canSee = r.isPublic || (currentUserId != null && r.uploaderId == currentUserId);
-        if (!canSee) return false;
-
-        // فیلتر جست‌وجو روی عنوان و توضیحات
-        if (q.isNotEmpty) {
-          final inTitle = r.title.toLowerCase().contains(q);
-          final inDesc = r.description.toLowerCase().contains(q);
-          if (!inTitle && !inDesc) return false;
-        }
-
-        // فیلتر بر اساس درس
-        if (courseId != null && r.courseId != courseId) return false;
-
-        // فیلتر بر اساس نوع فایل
-        if (fileType != null && fileType != 'همه' && r.fileCategory != fileType) {
-          return false;
-        }
-
-        return true;
-      }).toList();
-    }
-
     final params = <String, String>{
       if (query != null && query.trim().isNotEmpty) 'query': query.trim(),
       if (courseId != null) 'courseId': courseId.toString(),
@@ -159,16 +64,10 @@ class ResourceRepository {
         .toList();
   }
 
-  /// حذف جزوه توسط مالک
+  /// حذف جزوه توسط مالک یا مدیر
   Future<void> deleteResource(int resourceId) async {
-    if (useMockData) {
-      await Future.delayed(const Duration(milliseconds: 250));
-      _mockResources.removeWhere((r) => r.id == resourceId);
-      return;
-    }
-
     final uri =
-    Uri.parse('${ApiConfig.baseUrl}${ApiConfig.resourcesPath}/$resourceId');
+        Uri.parse('${ApiConfig.baseUrl}${ApiConfig.resourcesPath}/$resourceId');
 
     final http.Response response;
     try {
@@ -183,7 +82,7 @@ class ResourceRepository {
 
     if (response.statusCode == 403) {
       throw const ApiException(
-        'شما فقط اجازه حذف جزوه‌های خودتان را دارید.',
+        'شما اجازه حذف این جزوه را ندارید.',
         statusCode: 403,
       );
     }
@@ -196,20 +95,9 @@ class ResourceRepository {
 
   /// دانلود امن جزوه با ارسال خودکار توکن و بررسی خطای 403
   Future<List<int>> downloadResource(
-      ResourceItem resource, {
-        int? currentUserId,
-      }) async {
-    if (useMockData) {
-      await Future.delayed(const Duration(milliseconds: 400));
-      if (!resource.isPublic && resource.uploaderId != currentUserId) {
-        throw const ApiException(
-          'دسترسی غیرمجاز (۴۰۳): این جزوه خصوصی است و متعلق به شما نیست.',
-          statusCode: 403,
-        );
-      }
-      return utf8.encode('Sample file content for ${resource.title}');
-    }
-
+    ResourceItem resource, {
+    int? currentUserId,
+  }) async {
     final uri = Uri.parse(
       '${ApiConfig.baseUrl}${ApiConfig.resourcesPath}/${resource.id}/download',
     );
@@ -306,7 +194,7 @@ class ResourceRepository {
     final http.Response response;
     try {
       final streamed =
-      await _client.send(request).timeout(ApiConfig.uploadTimeout);
+          await _client.send(request).timeout(ApiConfig.uploadTimeout);
       response = await http.Response.fromStream(streamed);
     } on TimeoutException {
       throw const ApiException('آپلود بیش از حد طول کشید. دوباره تلاش کنید.');
@@ -315,7 +203,6 @@ class ResourceRepository {
         'اتصال به سرور برقرار نشد. مطمئن شوید بک‌اند روشن است.',
       );
     }
-
 
     if (response.statusCode >= 200 && response.statusCode < 300) return;
 

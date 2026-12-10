@@ -14,6 +14,7 @@ import ir.pgu.profile.repository.EnrolledCourseRepository;
 import ir.pgu.report.service.ContentFilterService;
 import ir.pgu.user.model.Role;
 import ir.pgu.user.model.User;
+import ir.pgu.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class InstructorReviewService {
     private final InstructorRepository instructorRepository;
     private final CourseRepository courseRepository;
     private final EnrolledCourseRepository enrolledCourseRepository;
+    private final UserRepository userRepository;
     private final ContentFilterService contentFilterService;
 
     @Transactional(readOnly = true)
@@ -61,6 +63,8 @@ public class InstructorReviewService {
                 .findFirst()
                 .orElse(null);
 
+        String myNickname = currentUser != null ? currentUser.getNickname() : null;
+
         return new CourseReviewsResponse(
                 course.getId(),
                 instructor.getId(),
@@ -68,6 +72,7 @@ public class InstructorReviewService {
                 average,
                 total,
                 distribution,
+                myNickname,
                 myReview,
                 reviewDtos
         );
@@ -78,7 +83,7 @@ public class InstructorReviewService {
         requireAuthenticated(currentUser);
         Course course = findCourse(courseId);
         requirePassedOrCurrent(currentUser, courseId);
-        contentFilterService.validateClean(request.getComment());
+        contentFilterService.validateClean(request.getComment(), request.getNickname());
         Instructor instructor = resolveCourseInstructor(course);
 
         boolean alreadyReviewed = reviewRepository.existsByUserIdAndInstructorIdAndCourseId(
@@ -91,15 +96,18 @@ public class InstructorReviewService {
             );
         }
 
+        User updatedUser = updateNicknameIfProvided(currentUser, request.getNickname());
+
         InstructorReview review = new InstructorReview();
         review.setInstructor(instructor);
         review.setCourse(course);
-        review.setUser(currentUser);
+        review.setUser(updatedUser);
         review.setRating(request.getRating());
         review.setComment(cleanComment(request.getComment()));
+        review.setUseRealName(Boolean.TRUE.equals(request.getUseRealName()));
 
         InstructorReview saved = reviewRepository.save(review);
-        return toDto(saved, currentUser);
+        return toDto(saved, updatedUser);
     }
 
     @Transactional
@@ -107,7 +115,7 @@ public class InstructorReviewService {
         requireAuthenticated(currentUser);
         Course course = findCourse(courseId);
         requirePassedOrCurrent(currentUser, courseId);
-        contentFilterService.validateClean(request.getComment());
+        contentFilterService.validateClean(request.getComment(), request.getNickname());
         Instructor instructor = resolveCourseInstructor(course);
 
         InstructorReview review = reviewRepository
@@ -119,11 +127,15 @@ public class InstructorReviewService {
                         "نظری از شما برای این درس پیدا نشد."
                 ));
 
+        User updatedUser = updateNicknameIfProvided(currentUser, request.getNickname());
+
+        review.setUser(updatedUser);
         review.setRating(request.getRating());
         review.setComment(cleanComment(request.getComment()));
+        review.setUseRealName(Boolean.TRUE.equals(request.getUseRealName()));
 
         InstructorReview saved = reviewRepository.save(review);
-        return toDto(saved, currentUser);
+        return toDto(saved, updatedUser);
     }
 
     @Transactional
@@ -151,13 +163,19 @@ public class InstructorReviewService {
                 && currentUser.getId() != null
                 && author.getId().equals(currentUser.getId());
 
-        String authorName = null;
-        if (isAdmin) {
-            String first = author.getFirstName() == null ? "" : author.getFirstName();
-            String last = author.getLastName() == null ? "" : author.getLastName();
-            String full = (first + " " + last).trim();
-            authorName = full.isEmpty() ? author.getStudentNumber() : full;
+        String realFullName = formatUserName(author);
+        boolean useRealName = review.isUseRealName();
+
+        String displayName;
+        if (useRealName) {
+            displayName = realFullName;
+        } else if (author.getNickname() != null && !author.getNickname().isBlank()) {
+            displayName = author.getNickname().trim();
+        } else {
+            displayName = "دانشجوی ناشناس";
         }
+
+        String authorName = isAdmin ? realFullName : null;
 
         return new ReviewResponse(
                 review.getId(),
@@ -167,11 +185,23 @@ public class InstructorReviewService {
                 review.getInstructor().getName(),
                 review.getRating(),
                 review.getComment(),
+                displayName,
+                useRealName,
                 authorName,
                 isMine,
                 review.getCreatedAt(),
                 review.getUpdatedAt()
         );
+    }
+
+    private User updateNicknameIfProvided(User currentUser, String nickname) {
+        if (nickname == null || nickname.isBlank()) {
+            return currentUser;
+        }
+        String cleanNickname = nickname.trim();
+        User managedUser = userRepository.findById(currentUser.getId()).orElse(currentUser);
+        managedUser.setNickname(cleanNickname);
+        return userRepository.save(managedUser);
     }
 
     private void requireAuthenticated(User currentUser) {
@@ -217,6 +247,13 @@ public class InstructorReviewService {
         }
 
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "برای این درس استادی ثبت نشده است.");
+    }
+
+    private String formatUserName(User user) {
+        String first = user.getFirstName() == null ? "" : user.getFirstName();
+        String last = user.getLastName() == null ? "" : user.getLastName();
+        String full = (first + " " + last).trim();
+        return full.isEmpty() ? user.getStudentNumber() : full;
     }
 
     private String cleanComment(String comment) {

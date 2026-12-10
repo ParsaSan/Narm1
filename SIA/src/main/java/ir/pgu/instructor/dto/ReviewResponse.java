@@ -17,6 +17,8 @@ public class ReviewResponse {
     private String instructorName;
     private int rating;
     private String comment;
+    private String displayName;
+    private boolean useRealName;
     private String authorName;
     private boolean mine;
     private LocalDateTime createdAt;

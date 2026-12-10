@@ -4,6 +4,7 @@ import '../data/course_api_service.dart';
 import 'widgets/course_card.dart';
 import 'course_detail_screen.dart';
 import '../../auth/state/auth_controller.dart';
+import '../../dashboard/dashboard_api_service.dart';
 
 class CourseListScreen extends StatefulWidget {
   const CourseListScreen({super.key});
@@ -18,7 +19,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
   String _selectedFilter = 'همه';
   String _query = '';
 
-  // لیست دروس که از سرور دریافت می‌شود
   List<Course> _allCourses = [];
   bool _isLoading = true;
   String? _errorMessage;
@@ -29,7 +29,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
     _fetchCoursesFromServer();
   }
 
-  // دریافت اطلاعات زنده از بک‌اند اسپرینگ‌بوت
   Future<void> _fetchCoursesFromServer() async {
     setState(() {
       _isLoading = true;
@@ -53,7 +52,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
     }
   }
 
-  // یکسان‌سازی حروف عربی و فارسی برای جستجوی دقیق‌تر
   String _norm(String s) => s
       .replaceAll('ي', 'ی')
       .replaceAll('ك', 'ک')
@@ -98,10 +96,8 @@ class _CourseListScreenState extends State<CourseListScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 700),
             child: _isLoading
-                // حالت در حال بارگذاری از سرور
                 ? const Center(child: CircularProgressIndicator())
                 : _errorMessage != null
-                    // حالت بروز خطا در اتصال به بک‌اند
                     ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -118,12 +114,10 @@ class _CourseListScreenState extends State<CourseListScreen> {
                           ],
                         ),
                       )
-                    // نمایش لیست بعد از دریافت موفقیت‌آمیز
                     : RefreshIndicator(
                         onRefresh: _fetchCoursesFromServer,
                         child: Column(
                           children: [
-                            // کادر جستجو
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                               child: TextField(
@@ -148,8 +142,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                 ),
                               ),
                             ),
-
-                            // چیپ‌های فیلتر
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -171,8 +163,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                 }).toList(),
                               ),
                             ),
-
-                            // تعداد نتایج
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                               child: Align(
@@ -186,8 +176,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                 ),
                               ),
                             ),
-
-                            // لیست دروس
                             Expanded(
                               child: courses.isEmpty
                                   ? const Center(child: Text('درسی پیدا نشد'))
@@ -200,16 +188,23 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                         final course = courses[i];
                                         return CourseCard(
                                           course: course,
-                                          onTap: () => Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) => CourseDetailScreen(
-                                                courseId: course.id,
-                                                title: course.title,
-                                                instructor: course.instructor,
+                                          onTap: () {
+                                            DashboardApiService().recordVisit(
+                                              course.id,
+                                              course.title,
+                                              course.instructor,
+                                            );
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) => CourseDetailScreen(
+                                                  courseId: course.id,
+                                                  title: course.title,
+                                                  instructor: course.instructor,
+                                                ),
                                               ),
-                                            ),
-                                          ),
+                                            );
+                                          },
                                         );
                                       },
                                     ),
