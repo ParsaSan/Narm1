@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/file_saver.dart';
 import '../../auth/state/auth_controller.dart';
 import '../../dashboard/dashboard_api_service.dart';
+import '../../forum/presentation/forum_tab.dart';
 import '../../resource/data/resource_model.dart';
 import '../../resource/data/resource_repository.dart';
 import '../../resource/presentation/widgets/resource_card.dart';
 import '../data/course_detail_api_service.dart';
-import '../../../core/utils/file_saver.dart';
-import '../../review/presentation/reviews_tab.dart';
 
+import '../../review/presentation/reviews_tab.dart';
 class CourseDetailScreen extends StatefulWidget {
   final int courseId;
   final String title;
@@ -249,7 +250,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                 children: [
                   _buildCourseInfoTab(),
                   _buildResourcesTab(),
-                  _buildPlaceholderTab('تالار گفتگوی دانشجویان و استاد'),
+                  ForumTab(
+                    courseId: widget.courseId,
+                    canWrite: _course?.enrolled ?? false,
+                  ),
                   ReviewsTab(
                     courseId: widget.courseId,
                     // موقت: بعد از آماده شدن accessStatus از بک عوض می‌شود
@@ -303,7 +307,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
               if (c != null)
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: c.enrolled ? memberGreen : const Color(0xFF1E293B),
                     borderRadius: BorderRadius.circular(10),
@@ -432,7 +436,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
           child: Text(
             c.about.isEmpty ? 'توضیحاتی برای این درس ثبت نشده است.' : c.about,
             style:
-            const TextStyle(fontSize: 12, height: 1.7, color: Colors.white70),
+                const TextStyle(fontSize: 12, height: 1.7, color: Colors.white70),
           ),
         ),
         const SizedBox(height: 16),
@@ -440,15 +444,15 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
           title: 'سرفصل‌های آموزشی',
           child: c.chapters.isEmpty
               ? const Text(
-            'سرفصلی برای این درس ثبت نشده است.',
-            style: TextStyle(fontSize: 12, color: Colors.white54),
-          )
+                  'سرفصلی برای این درس ثبت نشده است.',
+                  style: TextStyle(fontSize: 12, color: Colors.white54),
+                )
               : Column(
-            children: List.generate(
-              c.chapters.length,
-                  (index) => _buildChapterRow(index + 1, c.chapters[index]),
-            ),
-          ),
+                  children: List.generate(
+                    c.chapters.length,
+                    (index) => _buildChapterRow(index + 1, c.chapters[index]),
+                  ),
+                ),
         ),
       ],
     );
