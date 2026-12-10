@@ -9,6 +9,7 @@ import '../../resource/data/resource_repository.dart';
 import '../../resource/presentation/widgets/resource_card.dart';
 import '../data/course_detail_api_service.dart';
 import '../../../core/utils/file_saver.dart';
+import '../../review/presentation/reviews_tab.dart';
 
 class CourseDetailScreen extends StatefulWidget {
   final int courseId;
@@ -249,7 +250,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                   _buildCourseInfoTab(),
                   _buildResourcesTab(),
                   _buildPlaceholderTab('تالار گفتگوی دانشجویان و استاد'),
-                  _buildPlaceholderTab('بخش نظرسنجی و ارزیابی استاد'),
+                  ReviewsTab(
+                    courseId: widget.courseId,
+                    // موقت: بعد از آماده شدن accessStatus از بک عوض می‌شود
+                    canContribute: _course?.enrolled ?? false,
+                  ),
                 ],
               ),
             ),
