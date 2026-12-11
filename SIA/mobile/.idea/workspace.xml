@@ -11,8 +11,13 @@
   <component name="ChangeListManager">
     <list default="true" id="3bce45dc-a0ca-4f63-9637-bdc56f47eef6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/course/data/course_model.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/course/data/course_model.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/course/presentation/widgets/course_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/course/presentation/widgets/course_card.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/network/api_client.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/network/api_client.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/resource/upload/upload_resource_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/resource/upload/upload_resource_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/review/data/review_models.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/review/data/review_models.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/review/data/review_repository.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/review/data/review_repository.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/review/presentation/reviews_tab.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/review/presentation/reviews_tab.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.lock" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../src/main/java/ir/pgu/user/model/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/../src/main/java/ir/pgu/user/model/User.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

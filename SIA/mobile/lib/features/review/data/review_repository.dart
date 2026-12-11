@@ -1,5 +1,6 @@
 import '../../../core/network/api_exception.dart';
 import 'review_models.dart';
+import '../../../core/network/api_client.dart';
 
 /// منبع داده نظرها. فعلاً Mock؛ بعد از تأیید آرام، یک پیاده‌سازی
 /// ApiReviewRepository (با ApiClient) کنارش می‌نویسیم.
@@ -112,4 +113,44 @@ class MockReviewRepository implements ReviewRepository {
     await _delay();
     _listFor(courseId).removeWhere((r) => r.mine);
   }
+}
+
+class ApiReviewRepository implements ReviewRepository {
+  ApiReviewRepository({ApiClient? client}) : _api = client ?? ApiClient();
+
+  final ApiClient _api;
+
+  String _path(int courseId) => '/courses/$courseId/reviews';
+
+  @override
+  Future<ReviewSummary> fetch(int courseId) async {
+    final json = await _api.get(_path(courseId));
+    return ReviewSummary.fromJson(json);
+  }
+
+  @override
+  Future<void> submit(
+    int courseId, {
+    required int rating,
+    required String comment,
+    required bool useRealName,
+    String? nickname,
+  }) async {
+    final body = <String, dynamic>{
+      'rating': rating,
+      'comment': comment,
+      'useRealName': useRealName,
+      if (nickname != null && nickname.isNotEmpty) 'nickname': nickname,
+    };
+    // آرام: POST برای نظر جدید، PUT برای ویرایش
+    final existing = (await fetch(courseId)).myReview;
+    if (existing == null) {
+      await _api.post(_path(courseId), body);
+    } else {
+      await _api.put(_path(courseId), body);
+    }
+  }
+
+  @override
+  Future<void> deleteMine(int courseId) => _api.delete(_path(courseId));
 }

@@ -106,13 +106,29 @@ class ApiClient {
       );
     }
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
+        if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
-        ApiException.defaultMessage(response.statusCode),
+        _serverMessage(response) ??
+            ApiException.defaultMessage(response.statusCode),
         statusCode: response.statusCode,
       );
     }
     return response;
+  }
+
+  /// پیام فارسی که بک در بدنهٔ خطا گذاشته (اگر باشد).
+  String? _serverMessage(http.Response response) {
+    if (response.bodyBytes.isEmpty) return null;
+    try {
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data is Map<String, dynamic>) {
+        final msg = data['message'] ?? data['error'];
+        if (msg is String && msg.trim().isNotEmpty) return msg.trim();
+      }
+    } on FormatException {
+      // بدنه JSON نبود؛ پیام پیش‌فرض استفاده می‌شود
+    }
+    return null;
   }
 
   Map<String, dynamic> _decodeMap(http.Response response) {

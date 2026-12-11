@@ -51,7 +51,7 @@ class _UploadResourceScreenState extends State<UploadResourceScreen> {
     super.dispose();
   }
 
-    Future<void> _loadCourses() async {
+  Future<void> _loadCourses() async {
     setState(() {
       _loadingCourses = true;
       _coursesError = null;
@@ -292,24 +292,36 @@ class _UploadResourceScreenState extends State<UploadResourceScreen> {
       );
     }
 
-    // ignore: deprecated_member_use
-    return DropdownButtonFormField<int>(
-      // ignore: deprecated_member_use
-      value: _courseId,
-      isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'درس',
-        prefixIcon: Icon(Icons.menu_book_outlined),
-      ),
-      items: [
-        for (final c in _courses)
-          DropdownMenuItem<int>(
-            value: c.id,
-            child: Text(c.title, overflow: TextOverflow.ellipsis),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // ignore: deprecated_member_use
+        DropdownButtonFormField<int>(
+          // ignore: deprecated_member_use
+          value: _courseId,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'درس',
+            prefixIcon: Icon(Icons.menu_book_outlined),
           ),
+          items: [
+            for (final c in _courses)
+              DropdownMenuItem<int>(
+                value: c.id,
+                child: Text(c.title, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: _uploading ? null : (v) => setState(() => _courseId = v),
+          validator: (v) => v == null ? 'درس را انتخاب کنید.' : null,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _courses.isEmpty
+              ? 'هنوز درسی برای آپلود ندارید. فقط برای درس‌های گذرانده یا اخذ‌شده می‌توانید جزوه آپلود کنید.'
+              : 'فقط درس‌های گذرانده یا اخذ‌شده در این لیست هستند.',
+          style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+        ),
       ],
-      onChanged: _uploading ? null : (v) => setState(() => _courseId = v),
-      validator: (v) => v == null ? 'درس را انتخاب کنید.' : null,
     );
   }
 

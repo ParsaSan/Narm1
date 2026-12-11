@@ -70,7 +70,7 @@ class ReviewSummary {
 
   factory ReviewSummary.fromJson(Map<String, dynamic> json) {
     final dist = <int, int>{for (var s = 1; s <= 5; s++) s: 0};
-    final rawDist = json['distribution'];
+    final rawDist = json['ratingDistribution'] ?? json['distribution'];
     if (rawDist is Map) {
       rawDist.forEach((k, v) {
         final star = int.tryParse(k.toString());
@@ -83,8 +83,8 @@ class ReviewSummary {
     return ReviewSummary(
       instructorId: (json['instructorId'] as num?)?.toInt(),
       instructorName: (json['instructorName'] ?? '').toString(),
-      average: (json['average'] as num?)?.toDouble() ?? 0,
-      count: (json['count'] as num?)?.toInt() ?? 0,
+      average: ((json['averageRating'] ?? json['average']) as num?)?.toDouble() ?? 0,
+      count: ((json['totalReviews'] ?? json['count']) as num?)?.toInt() ?? 0,
       distribution: dist,
       reviews: rawReviews is List
           ? rawReviews

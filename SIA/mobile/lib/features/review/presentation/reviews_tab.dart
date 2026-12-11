@@ -29,7 +29,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
   static const Color starColor = Color(0xFFFACC15);
 
   late final ReviewRepository _repo =
-      widget._repository ?? MockReviewRepository();
+      widget._repository ?? ApiReviewRepository();
 
   ReviewSummary? _summary;
   bool _loading = true;
