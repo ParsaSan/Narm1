@@ -4,12 +4,21 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="last changes">
-      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/model/Role.java" afterDir="false" />
+    <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="Merge pull request #37 from ParsaSan/zarei&#10;&#10;Remove debug logs from dashboard">
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/dto/CourseAccessResult.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/model/CoursePrerequisite.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/model/CurriculumRule.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/repository/CoursePrerequisiteRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/repository/CurriculumRuleRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/service/CourseAccessService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/enrollment/EligibleCourseService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/enrollment/EligibleCourseService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/security/JwtAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/security/JwtAuthenticationFilter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/course/controller/CourseController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/controller/CourseController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/course/dto/CourseResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/dto/CourseResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/course/service/CourseService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/service/CourseService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/enrollment/EligibleCourseController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/enrollment/EligibleCourseController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/profile/controller/ProfileController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/profile/controller/ProfileController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/ResourceService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/ResourceService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/user/model/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/model/User.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -20,12 +29,17 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Class" />
         <option value="Enum" />
+        <option value="Class" />
       </list>
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="PREVIOUS_COMMIT_AUTHORS">
+      <list>
+        <option value="ParsaSan &lt;artazarei1021@gmail.com&gt;" />
+      </list>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -130,7 +144,9 @@
     <MESSAGE value="Merge pull request #25 from ParsaSan/zarei&#10;&#10;upload new sprint" />
     <MESSAGE value="jwt changes" />
     <MESSAGE value="last changes" />
-    <option name="LAST_COMMIT_MESSAGE" value="last changes" />
+    <MESSAGE value="subtask sprint3" />
+    <MESSAGE value="Merge pull request #37 from ParsaSan/zarei&#10;&#10;Remove debug logs from dashboard" />
+    <option name="LAST_COMMIT_MESSAGE" value="Merge pull request #37 from ParsaSan/zarei&#10;&#10;Remove debug logs from dashboard" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -140,11 +156,6 @@
           <line>17</line>
           <properties field="studentNumber" class="ir.pgu.user.dto.AuthResponse" />
           <option name="timeStamp" value="1" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/ResourceService.java</url>
-          <line>283</line>
-          <option name="timeStamp" value="2" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

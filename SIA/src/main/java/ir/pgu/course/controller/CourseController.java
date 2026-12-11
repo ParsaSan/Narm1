@@ -1,10 +1,13 @@
+
 package ir.pgu.course.controller;
 
 import ir.pgu.course.dto.CourseResponse;
 import ir.pgu.course.model.Course;
 import ir.pgu.course.service.CourseService;
+import ir.pgu.user.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,7 +15,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/courses")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class CourseController {
 
     private final CourseService courseService;
@@ -21,9 +23,11 @@ public class CourseController {
     public ResponseEntity<List<CourseResponse>> getCourses(
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) Long userId
+            @AuthenticationPrincipal User currentUser
     ) {
-        return ResponseEntity.ok(courseService.getCoursesForUser(type, search, userId));
+        return ResponseEntity.ok(
+                courseService.getCoursesForUser(type, search, currentUser)
+        );
     }
 
     @GetMapping("/{id}")
