@@ -1,3 +1,4 @@
+
 package ir.pgu.course.dto;
 
 public class CourseResponse {
@@ -11,10 +12,26 @@ public class CourseResponse {
     private final String type;
     private final String instructor;
     private final boolean enrolled;
+    private final boolean accessible;
+    private final String lockedReason;
 
-    public CourseResponse(Long id, String code, String title, String englishTitle,
-                          String description, Integer units, String type,
-                          String instructor, boolean enrolled) {
+    // Constructor قبلی برای حفظ سازگاری
+    public CourseResponse(Long id, String code, String title,
+                          String englishTitle, String description,
+                          Integer units, String type, String instructor,
+                          boolean enrolled) {
+
+        this(id, code, title, englishTitle, description,
+                units, type, instructor, enrolled, true, null);
+    }
+
+    // Constructor جدید
+    public CourseResponse(Long id, String code, String title,
+                          String englishTitle, String description,
+                          Integer units, String type, String instructor,
+                          boolean enrolled, boolean accessible,
+                          String lockedReason) {
+
         this.id = id;
         this.code = code;
         this.title = title;
@@ -24,6 +41,8 @@ public class CourseResponse {
         this.type = type;
         this.instructor = instructor;
         this.enrolled = enrolled;
+        this.accessible = accessible;
+        this.lockedReason = lockedReason;
     }
 
     public Long getId() { return id; }
@@ -35,4 +54,6 @@ public class CourseResponse {
     public String getType() { return type; }
     public String getInstructor() { return instructor; }
     public boolean isEnrolled() { return enrolled; }
+    public boolean isAccessible() { return accessible; }
+    public String getLockedReason() { return lockedReason; }
 }

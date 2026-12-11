@@ -3,11 +3,13 @@ package ir.pgu.resource.service;
 
 import ir.pgu.course.model.Course;
 import ir.pgu.course.repository.CourseRepository;
+import ir.pgu.course.service.CourseAccessService;
 import ir.pgu.resource.dto.FileDownloadResult;
 import ir.pgu.resource.dto.ResourceResponseDTO;
 import ir.pgu.resource.model.Resource;
 import ir.pgu.resource.model.Visibility;
 import ir.pgu.resource.repository.ResourceRepository;
+import ir.pgu.user.model.Role;
 import ir.pgu.user.model.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +31,7 @@ import java.util.Set;
 @Slf4j
 public class ResourceService {
 
-    private static final long MAX_FILE_SIZE = 100L * 1024 * 1024;
+    private static final long MAX_FILE_SIZE = 10L * 1024 * 1024;
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
             "pdf",
@@ -45,6 +47,7 @@ public class ResourceService {
     private final ResourceRepository resourceRepository;
     private final CourseRepository courseRepository;
     private final FileStorageService fileStorageService;
+    private final CourseAccessService courseAccessService;
 
     @Transactional(readOnly = true)
     public List<ResourceResponseDTO> searchResources(
@@ -85,6 +88,10 @@ public class ResourceService {
                         cb.or(
                                 cb.like(
                                         cb.lower(root.get("title")),
+                                        searchTerm
+                                ),
+                                cb.like(
+                                        cb.lower(root.get("description")),
                                         searchTerm
                                 ),
                                 cb.like(
@@ -165,7 +172,7 @@ public class ResourceService {
         if (file.getSize() > MAX_FILE_SIZE) {
             throw new ResponseStatusException(
                     HttpStatus.PAYLOAD_TOO_LARGE,
-                    "حجم فایل نباید بیشتر از ۱۰۰ مگابایت باشد."
+                    "حجم فایل نباید بیشتر از ۱۰ مگابایت باشد."
             );
         }
 
@@ -194,6 +201,18 @@ public class ResourceService {
                         HttpStatus.NOT_FOUND,
                         "درس موردنظر پیدا نشد."
                 ));
+
+        var accessResult = courseAccessService.checkAccess(
+                currentUser,
+                course
+        );
+
+        if (!accessResult.accessible()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    accessResult.lockedReason()
+            );
+        }
 
         String storedFilename = null;
 
@@ -259,6 +278,18 @@ public class ResourceService {
                         "منبع موردنظر پیدا نشد."
                 ));
 
+        var accessResult = courseAccessService.checkAccess(
+                currentUser,
+                resource.getCourse()
+        );
+
+        if (!accessResult.accessible()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    accessResult.lockedReason()
+            );
+        }
+
         boolean isOwner = resource.getUploader()
                 .getId()
                 .equals(currentUser.getId());
@@ -306,10 +337,12 @@ public class ResourceService {
                 .getId()
                 .equals(currentUser.getId());
 
-        if (!isOwner) {
+        boolean isAdmin = currentUser.getRole() == Role.ADMIN;
+
+        if (!isOwner && !isAdmin) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "فقط آپلودکننده می‌تواند این منبع را حذف کند."
+                    "فقط آپلودکننده یا مدیر می‌تواند این منبع را حذف کند."
             );
         }
 
