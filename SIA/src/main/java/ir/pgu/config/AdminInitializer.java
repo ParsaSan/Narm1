@@ -1,4 +1,3 @@
-
 package ir.pgu.config;
 
 import ir.pgu.user.model.Role;
@@ -16,7 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AdminInitializer implements CommandLineRunner {
 
-    private static final String STUDENT_NUMBER = "admin";
+    private static final String OLD_STUDENT_NUMBER = "admin";
+    private static final String STUDENT_NUMBER = "9999999999";
     private static final String PASSWORD = "Admin@12345";
 
     private final UserRepository userRepository;
@@ -30,6 +30,18 @@ public class AdminInitializer implements CommandLineRunner {
                 .orElse(null);
 
         if (admin == null) {
+            admin = userRepository.findByStudentNumber(OLD_STUDENT_NUMBER)
+                    .orElse(null);
+
+            if (admin != null) {
+                admin.setStudentNumber(STUDENT_NUMBER);
+                admin.setRole(Role.ADMIN);
+                userRepository.save(admin);
+
+                System.out.println(">>> Admin account migrated successfully.");
+                return;
+            }
+
             admin = new User();
             admin.setFirstName("System");
             admin.setLastName("Administrator");

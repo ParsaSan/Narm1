@@ -208,6 +208,8 @@ class _ResourceBankScreenState extends State<ResourceBankScreen> {
   @override
   Widget build(BuildContext context) {
     final currentUserId = authController.user?.id;
+    // ادمین می‌تواند هر جزوه‌ای را حذف کند (امنیت واقعی با بک است)
+    final isAdmin = authController.user?.isAdmin ?? false;
 
     // ساخت لیست یکتا برای منوی انتخاب درس (از سرور یا از جزوه‌های موجود)
     final courseOptions = <int, String>{};
@@ -400,13 +402,15 @@ class _ResourceBankScreenState extends State<ResourceBankScreen> {
                     final item = _resources[index];
                     final isOwner = currentUserId != null &&
                         item.uploaderId == currentUserId;
+                    // صاحب جزوه یا ادمین اجازهٔ حذف دارد
+                    final canDelete = isOwner || isAdmin;
                     return ResourceCard(
                       resource: item,
-                      isOwner: isOwner,
+                      isOwner: canDelete,
                       isDownloading:
                       _downloadingIds.contains(item.id),
                       onDownload: () => _handleDownload(item),
-                      onDelete: isOwner
+                      onDelete: canDelete
                           ? () => _handleDelete(item)
                           : null,
                     );

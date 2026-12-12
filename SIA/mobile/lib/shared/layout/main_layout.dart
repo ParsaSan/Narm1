@@ -50,6 +50,14 @@ class _MainLayoutState extends State<MainLayout> {
     AdminReportsScreen(),
   );
 
+  /// رفتن به یک تب از بیرون منو (مثلاً از میان‌بُرهای داشبورد ادمین)
+  void _openTab(int i) {
+    setState(() {
+      _index = i;
+      _opened.add(i);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -68,7 +76,10 @@ class _MainLayoutState extends State<MainLayout> {
                 if (!_opened.contains(i))
                   const SizedBox.shrink()
                 else if (i == 0)
-                  DashboardScreen(key: ValueKey(_dashboardRefreshKey))
+                  DashboardScreen(
+                    key: ValueKey(_dashboardRefreshKey),
+                    onOpenTab: _openTab,
+                  )
                 else
                   tabs[i].page,
             ],

@@ -1,18 +1,30 @@
 import 'package:flutter/material.dart';
+import '../auth/state/auth_controller.dart';
 import '../course/presentation/course_detail_screen.dart';
 import '../course/presentation/course_list_screen.dart';
 import '../profile/screens/student_profile_screen.dart';
+import '../review/presentation/instructor_list_screen.dart';
+import 'admin_dashboard_view.dart';
 import 'dashboard_models.dart';
 import 'dashboard_api_service.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({Key? key}) : super(key: key);
+  /// برای رفتن به یک تب از منوی پایین (توسط MainLayout پر می‌شود).
+  /// فقط نمای ادمین از آن استفاده می‌کند.
+  final void Function(int index)? onOpenTab;
+
+  const DashboardScreen({Key? key, this.onOpenTab}) : super(key: key);
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  // شمارهٔ تب‌ها در MainLayout (باید با ترتیب آن‌جا یکی باشد)
+  static const int _coursesTab = 1;
+  static const int _resourcesTab = 3;
+  static const int _reportsTab = 5; // فقط برای ادمین وجود دارد
+
   final DashboardApiService _apiService = DashboardApiService();
 
   bool _isLoading = true;
@@ -22,6 +34,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<BannerModel> _banners = [];
   List<RecentCourseModel> _recentCourses = [];
 
+  bool get _isAdmin => authController.user?.isAdmin ?? false;
+
   @override
   void initState() {
     super.initState();
@@ -29,6 +43,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _loadDashboardData() async {
+    // ادمین آمار دانشجویی ندارد، پس چیزی از سرور نمی‌گیریم
+    if (_isAdmin) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = null;
+      });
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -77,7 +100,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
-        body: _isLoading
+        body: _isAdmin
+            ? AdminDashboardView(
+                onOpenReports: () => widget.onOpenTab?.call(_reportsTab),
+                onOpenResources: () => widget.onOpenTab?.call(_resourcesTab),
+                onOpenCourses: () => widget.onOpenTab?.call(_coursesTab),
+                onOpenInstructors: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => InstructorListScreen(),
+                    ),
+                  );
+                },
+              )
+            : _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _errorMessage != null
             ? _buildErrorView()
