@@ -20,7 +20,8 @@ public class AuthService {
 
     public AuthService(UserRepository userRepository,
                        StudentProfileRepository profileRepository,
-                       BCryptPasswordEncoder passwordEncoder, JwtService jwtService) {
+                       BCryptPasswordEncoder passwordEncoder,
+                       JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -49,7 +50,8 @@ public class AuthService {
                 user.getFirstName(),
                 user.getLastName(),
                 user.getStudentNumber(),
-                token
+                token,
+                user.getRole().name()
         );
     }
 }

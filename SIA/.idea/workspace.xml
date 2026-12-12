@@ -5,21 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="task finished">
-      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/admin/controller/AdminUserController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/admin/dto/AdminUserResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/admin/dto/UpdateUserRoleRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/admin/service/AdminUserService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/common/exception/GlobalExceptionHandler.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/config/AdminInitializer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/course/controller/CourseDetailController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/course/controller/CourseDetailController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/controller/DashboardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/controller/DashboardController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/controller/ResourceController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/controller/ResourceController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/ResourceService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/resource/service/ResourceService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/security/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/user/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/controller/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/user/dto/AuthResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/dto/AuthResponse.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/user/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/service/AuthService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.properties" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

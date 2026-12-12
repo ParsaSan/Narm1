@@ -17,4 +17,5 @@ public class AuthResponse {
     private String lastName;
     private String studentNumber;
     private String token;
+    private String role;
 }
