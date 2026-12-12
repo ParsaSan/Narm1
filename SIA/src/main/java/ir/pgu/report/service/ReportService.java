@@ -65,7 +65,7 @@ public class ReportService {
 
     @Transactional(readOnly = true)
     public List<ReportResponse> getReports(ReportStatus status, User currentUser) {
-        requireModerator(currentUser);
+        requireAdmin(currentUser);
 
         List<Report> reports = (status == null)
                 ? reportRepository.findAllByOrderByCreatedAtDesc()
@@ -78,7 +78,7 @@ public class ReportService {
 
     @Transactional
     public ReportResponse resolveReport(Long reportId, ResolveReportRequest request, User currentUser) {
-        requireModerator(currentUser);
+        requireAdmin(currentUser);
 
         Report report = reportRepository.findById(reportId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -100,7 +100,6 @@ public class ReportService {
             deleteTargetContent(report.getTargetType(), report.getTargetId());
             report.setStatus(ReportStatus.RESOLVED);
 
-            // بستن سایر گزارش‌های معلقِ مربوط به همین محتوا
             List<Report> otherPending = reportRepository.findByTargetTypeAndTargetIdAndStatus(
                     report.getTargetType(), report.getTargetId(), ReportStatus.PENDING
             );
@@ -211,6 +210,16 @@ public class ReportService {
     private void requireAuthenticated(User currentUser) {
         if (currentUser == null || currentUser.getId() == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "احراز هویت الزامی است.");
+        }
+    }
+
+    private void requireAdmin(User currentUser) {
+        requireAuthenticated(currentUser);
+        if (currentUser.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "فقط مدیر (ADMIN) به مدیریت گزارش‌ها دسترسی دارد."
+            );
         }
     }
 
