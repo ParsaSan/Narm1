@@ -7,7 +7,6 @@ import ir.pgu.course.repository.CourseDetailRepository;
 import ir.pgu.course.repository.CourseRepository;
 import ir.pgu.profile.repository.EnrolledCourseRepository;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Arrays;
 import java.util.List;
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/course-details")
 public class CourseDetailController {
@@ -40,7 +38,7 @@ public class CourseDetailController {
                                     @RequestParam(required = false) Long userId) {
         Course c = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "درس پیدا نشد"));
+                        HttpStatus.NOT_FOUND, "Ø¯Ø±Ø³ Ù¾ÛŒØ¯Ø§ Ù†Ø´Ø¯"));
         CourseDetail d = detailRepository.findById(id).orElse(null);
 
         List<String> chapters = (d == null || d.getChapters() == null || d.getChapters().isBlank())
