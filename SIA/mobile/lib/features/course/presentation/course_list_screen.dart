@@ -3,8 +3,8 @@ import '../data/course_model.dart';
 import '../data/course_api_service.dart';
 import 'widgets/course_card.dart';
 import 'course_detail_screen.dart';
-import '../../auth/state/auth_controller.dart';
 import '../../dashboard/dashboard_api_service.dart';
+import '../../review/presentation/instructor_list_screen.dart';
 
 class CourseListScreen extends StatefulWidget {
   const CourseListScreen({super.key});
@@ -36,8 +36,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
     });
 
     try {
-      final userId = authController.user?.id;
-      final courses = await CourseApiService.fetchCourses(userId: userId);
+      final courses = await CourseApiService.fetchCourses();
       if (!mounted) return;
       setState(() {
         _allCourses = courses;
@@ -85,6 +84,14 @@ class _CourseListScreenState extends State<CourseListScreen> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           actions: [
+            IconButton(
+              icon: const Icon(Icons.groups_outlined),
+              tooltip: 'اساتید',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const InstructorListScreen()),
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.refresh),
               tooltip: 'بروزرسانی از سرور',

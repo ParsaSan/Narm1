@@ -16,12 +16,11 @@ class AppUser {
   final String lastName;
   final String studentNumber;
   final String token;
-  final String role;
+  final String role; // STUDENT / ADMIN
 
   String get fullName => '$firstName $lastName'.trim();
 
   bool get isAdmin => role == 'ADMIN';
-  bool get isStaff => role == 'STAFF' || role == 'ADMIN';
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
         id: (json['id'] as num?)?.toInt(),

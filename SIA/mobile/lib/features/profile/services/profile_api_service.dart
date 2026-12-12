@@ -7,10 +7,11 @@ class ProfileApiService {
   static String get baseUrl => '${ApiConfig.baseUrl}/profile';
   static const Duration _timeout = Duration(seconds: 10);
 
-  Future<StudentProfile> getProfile(int userId) async {
+  /// پروفایل کاربر واردشده (از روی توکن)
+  Future<StudentProfile> getMyProfile() async {
     try {
       final response = await authHttp
-          .get(Uri.parse('$baseUrl/$userId'))
+          .get(Uri.parse('$baseUrl/me'))
           .timeout(_timeout);
 
       if (response.statusCode == 200) {
@@ -23,11 +24,11 @@ class ProfileApiService {
     }
   }
 
-  Future<StudentProfile> updateProfile(int userId, StudentProfile profile) async {
+  Future<StudentProfile> updateMyProfile(StudentProfile profile) async {
     try {
       final response = await authHttp
           .put(
-            Uri.parse('$baseUrl/$userId'),
+            Uri.parse('$baseUrl/me'),
             headers: {'Content-Type': 'application/json; charset=UTF-8'},
             body: jsonEncode(profile.toUpdateJson()),
           )

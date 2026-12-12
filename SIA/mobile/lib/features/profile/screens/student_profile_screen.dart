@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../models/student_profile_model.dart';
 import '../services/profile_api_service.dart';
@@ -26,6 +25,9 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   StudentProfile? profile;
   bool isLoading = true;
   String? error;
+
+  // ادمین پروفایل تحصیلی ندارد؛ برای او کارت ساده نمایش داده می‌شود
+  bool get _isAdmin => authController.user?.isAdmin ?? false;
  
   @override
   void initState() {
@@ -39,19 +41,25 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
       error = null;
     });
 
-    final userId = authController.user?.id;
-    if (userId == null || userId <= 0) {
+    if (authController.isDemo) {
       setState(() {
-        error = authController.isDemo
-            ? 'در حالت دمو پروفایل سرور در دسترس نیست'
-            : 'شناسه کاربر یافت نشد؛ لطفاً دوباره وارد شوید';
+        error = 'در حالت دمو پروفایل سرور در دسترس نیست';
         isLoading = false;
       });
       return;
     }
 
+    // ادمین رکورد پروفایل تحصیلی ندارد، پس درخواست /me نمی‌زنیم
+    if (_isAdmin) {
+      setState(() {
+        isLoading = false;
+        error = null;
+      });
+      return;
+    }
+
     try {
-      final p = await _api.getProfile(userId);
+      final p = await _api.getMyProfile();
       if (!mounted) return;
       setState(() {
         profile = p;
@@ -66,19 +74,15 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     }
   }
  
-    Future<void> _openEditProfileDialog() async {
+  Future<void> _openEditProfileDialog() async {
     final current = profile;
-    final userId = authController.user?.id;
-    if (current == null || userId == null || userId <= 0) return;
+    if (current == null) return;
 
     final updatedProfile = await showModalBottomSheet<StudentProfile>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => EditProfileSheet(
-        initialProfile: current,
-        userId: userId,
-      ),
+      builder: (context) => EditProfileSheet(initialProfile: current),
     );
 
     if (!mounted) return;
@@ -107,7 +111,10 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
           elevation: 0,
           title: Row(
             children: [
-              const Text('پروفایل تحصیلی دانشجو', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+              Text(
+                _isAdmin ? 'پروفایل مدیر سیستم' : 'پروفایل تحصیلی دانشجو',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+              ),
               const SizedBox(width: 8),
               
             ],
@@ -122,6 +129,8 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+
+    if (_isAdmin) return _buildAdminView();
  
     final p = profile;
     if (error != null || p == null) {
@@ -170,22 +179,70 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
           const SizedBox(height: 10),
           ...p.registeredCourses.map((c) => _buildCourseCard(c)),
           const SizedBox(height: 20),
-          OutlinedButton.icon(
-            // خروج از حساب: کاربر را خارج می‌کند و به صفحه‌ی خوش‌آمد برمی‌گرداند
-            onPressed: () {
-              authController.logout();
-              Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
-            },
-            icon: const Icon(Icons.logout_rounded, size: 18, color: Colors.grey),
-            label: const Text('خروج از حساب کاربری', style: TextStyle(color: Colors.grey, fontSize: 13)),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF1F2937)),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
+          _buildLogoutButton(),
           const SizedBox(height: 40),
         ],
+      ),
+    );
+  }
+
+  /// نمای ساده برای ادمین (بدون پروفایل تحصیلی)
+  Widget _buildAdminView() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withOpacity(0.06)),
+          ),
+          child: const Column(
+            children: [
+              CircleAvatar(
+                radius: 36,
+                backgroundColor: avatarBg,
+                child: Icon(Icons.admin_panel_settings_rounded,
+                    size: 36, color: Colors.black87),
+              ),
+              SizedBox(height: 10),
+              Text(
+                'مدیر سیستم',
+                style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
+              ),
+              SizedBox(height: 6),
+              Text(
+                'نقش: ADMIN',
+                style: TextStyle(fontSize: 12, color: Colors.white60),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        _buildLogoutButton(),
+        const SizedBox(height: 40),
+      ],
+    );
+  }
+
+  /// دکمهٔ خروج از حساب (مشترک بین دانشجو و ادمین)
+  Widget _buildLogoutButton() {
+    return OutlinedButton.icon(
+      // خروج از حساب: کاربر را خارج می‌کند و به صفحه‌ی خوش‌آمد برمی‌گرداند
+      onPressed: () {
+        authController.logout();
+        Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
+      },
+      icon: const Icon(Icons.logout_rounded, size: 18, color: Colors.grey),
+      label: const Text('خروج از حساب کاربری', style: TextStyle(color: Colors.grey, fontSize: 13)),
+      style: OutlinedButton.styleFrom(
+        side: const BorderSide(color: Color(0xFF1F2937)),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -362,5 +419,3 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     );
   }
 }
- 
-

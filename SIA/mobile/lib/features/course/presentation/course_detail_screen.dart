@@ -11,6 +11,7 @@ import '../../resource/data/resource_repository.dart';
 import '../../resource/presentation/widgets/resource_card.dart';
 import '../data/course_detail_api_service.dart';
 
+import '../../review/presentation/reviews_tab.dart';
 class CourseDetailScreen extends StatefulWidget {
   final int courseId;
   final String title;
@@ -253,7 +254,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                     courseId: widget.courseId,
                     canWrite: _course?.enrolled ?? false,
                   ),
-                  _buildPlaceholderTab('بخش نظرسنجی و ارزیابی استاد'),
+                  ReviewsTab(
+                    courseId: widget.courseId,
+                    // موقت: بعد از آماده شدن accessStatus از بک عوض می‌شود
+                    canContribute: _course?.enrolled ?? false,
+                  ),
                 ],
               ),
             ),
@@ -598,16 +603,4 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     );
   }
 
-  Widget _buildPlaceholderTab(String message) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white54, fontSize: 13),
-        ),
-      ),
-    );
-  }
 }
