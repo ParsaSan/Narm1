@@ -21,7 +21,7 @@ class _InstructorListScreenState extends State<InstructorListScreen> {
   static const Color starColor = Color(0xFFFACC15);
 
   late final InstructorRepository _repo =
-      widget._repository ?? MockInstructorRepository();
+      widget._repository ?? ApiInstructorRepository();
 
   List<InstructorItem> _all = [];
   bool _loading = true;

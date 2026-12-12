@@ -1,11 +1,11 @@
+import '../../../core/network/api_client.dart';
 import 'instructor_models.dart';
 
 abstract class InstructorRepository {
   Future<List<InstructorItem>> fetchAll();
 }
 
-/// فعلاً Mock؛ بعد از تأیید آرام، ApiInstructorRepository با
-/// ApiClient().getList('/instructors') کنارش نوشته می‌شود.
+/// نسخهٔ Mock برای تست بدون بک
 class MockInstructorRepository implements InstructorRepository {
   @override
   Future<List<InstructorItem>> fetchAll() async {
@@ -16,5 +16,21 @@ class MockInstructorRepository implements InstructorRepository {
       InstructorItem(id: 3, name: 'مریم روشن', average: 4.1, count: 9, courses: ['سیستم‌های عامل']),
       InstructorItem(id: 4, name: 'استاد بدون نظر', average: 0, count: 0),
     ];
+  }
+}
+
+/// نسخهٔ واقعی: GET /instructors
+class ApiInstructorRepository implements InstructorRepository {
+  ApiInstructorRepository({ApiClient? client}) : _api = client ?? ApiClient();
+
+  final ApiClient _api;
+
+  @override
+  Future<List<InstructorItem>> fetchAll() async {
+    final list = await _api.getList('/instructors');
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(InstructorItem.fromJson)
+        .toList();
   }
 }
