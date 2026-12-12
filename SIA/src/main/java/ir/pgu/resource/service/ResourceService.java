@@ -31,7 +31,7 @@ import java.util.Set;
 @Slf4j
 public class ResourceService {
 
-    private static final long MAX_FILE_SIZE = 10L * 1024 * 1024;
+    private static final long MAX_FILE_SIZE = 100L * 1024 * 1024;
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
             "pdf",

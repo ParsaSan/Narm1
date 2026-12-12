@@ -1,3 +1,4 @@
+
 package ir.pgu.user.service;
 
 import ir.pgu.profile.repository.StudentProfileRepository;
@@ -5,8 +6,10 @@ import ir.pgu.user.dto.AuthResponse;
 import ir.pgu.user.dto.LoginRequest;
 import ir.pgu.user.model.User;
 import ir.pgu.user.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthService {
@@ -27,10 +30,16 @@ public class AuthService {
 
         User user = userRepository.findByStudentNumber(request.getIdentifier())
                 .or(() -> userRepository.findByPhoneNumber(request.getIdentifier()))
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "نام کاربری یا رمز عبور اشتباه است."
+                ));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "نام کاربری یا رمز عبور اشتباه است."
+            );
         }
 
         String token = jwtService.generateToken(user.getId());
@@ -41,7 +50,6 @@ public class AuthService {
                 user.getLastName(),
                 user.getStudentNumber(),
                 token
-
         );
     }
 }
