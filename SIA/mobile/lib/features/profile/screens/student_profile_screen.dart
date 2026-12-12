@@ -39,19 +39,16 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
       error = null;
     });
 
-    final userId = authController.user?.id;
-    if (userId == null || userId <= 0) {
+    if (authController.isDemo) {
       setState(() {
-        error = authController.isDemo
-            ? 'در حالت دمو پروفایل سرور در دسترس نیست'
-            : 'شناسه کاربر یافت نشد؛ لطفاً دوباره وارد شوید';
+        error = 'در حالت دمو پروفایل سرور در دسترس نیست';
         isLoading = false;
       });
       return;
     }
 
     try {
-      final p = await _api.getProfile(userId);
+      final p = await _api.getMyProfile();
       if (!mounted) return;
       setState(() {
         profile = p;
@@ -68,17 +65,13 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
  
     Future<void> _openEditProfileDialog() async {
     final current = profile;
-    final userId = authController.user?.id;
-    if (current == null || userId == null || userId <= 0) return;
+    if (current == null) return;
 
     final updatedProfile = await showModalBottomSheet<StudentProfile>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => EditProfileSheet(
-        initialProfile: current,
-        userId: userId,
-      ),
+      builder: (context) => EditProfileSheet(initialProfile: current),
     );
 
     if (!mounted) return;

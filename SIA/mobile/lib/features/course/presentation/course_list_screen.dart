@@ -3,7 +3,6 @@ import '../data/course_model.dart';
 import '../data/course_api_service.dart';
 import 'widgets/course_card.dart';
 import 'course_detail_screen.dart';
-import '../../auth/state/auth_controller.dart';
 import '../../dashboard/dashboard_api_service.dart';
 
 class CourseListScreen extends StatefulWidget {
@@ -36,8 +35,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
     });
 
     try {
-      final userId = authController.user?.id;
-      final courses = await CourseApiService.fetchCourses(userId: userId);
+      final courses = await CourseApiService.fetchCourses();
       if (!mounted) return;
       setState(() {
         _allCourses = courses;

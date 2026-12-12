@@ -4,12 +4,10 @@ import '../services/profile_api_service.dart';
 
 class EditProfileSheet extends StatefulWidget {
   final StudentProfile initialProfile;
-  final int userId;
 
   const EditProfileSheet({
     Key? key,
     required this.initialProfile,
-    required this.userId,
   }) : super(key: key);
 
   @override
@@ -54,7 +52,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     );
 
     try {
-      final saved = await _api.updateProfile(widget.userId, edited);
+      final saved = await _api.updateMyProfile(edited);
       if (!mounted) return;
       Navigator.of(context).pop(saved);
     } catch (e) {

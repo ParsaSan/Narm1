@@ -12,13 +12,11 @@ class CourseApiService {
   static Future<List<Course>> fetchCourses({
     String? type,
     String? search,
-    int? userId,
   }) async {
     try {
       final params = <String, String>{
         if (type != null && type != 'همه') 'type': type,
         if (search != null && search.isNotEmpty) 'search': search,
-        if (userId != null && userId > 0) 'userId': userId.toString(),
       };
       final uri = params.isEmpty
           ? Uri.parse(baseUrl)

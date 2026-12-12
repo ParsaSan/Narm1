@@ -57,19 +57,16 @@ class _UploadResourceScreenState extends State<UploadResourceScreen> {
       _coursesError = null;
     });
 
-    final userId = authController.user?.id;
-    if (userId == null || userId <= 0) {
+    if (authController.isDemo) {
       setState(() {
-        _coursesError = authController.isDemo
-            ? 'در حالت دمو آپلود جزوه ممکن نیست.'
-            : 'شناسه کاربر یافت نشد؛ لطفاً دوباره وارد شوید.';
+        _coursesError = 'در حالت دمو آپلود جزوه ممکن نیست.';
         _loadingCourses = false;
       });
       return;
     }
 
     try {
-      final list = await _repo.fetchEligibleCourses(userId);
+      final list = await _repo.fetchEligibleCourses();
       if (!mounted) return;
       setState(() {
         _courses = list;

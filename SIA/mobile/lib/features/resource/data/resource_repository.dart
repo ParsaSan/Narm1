@@ -136,9 +136,8 @@ class ResourceRepository {
   }
 
   /// دروسی که کاربر اجازه‌ی آپلود جزوه برایشان دارد (پاس‌شده یا ترم جاری).
-  Future<List<Course>> fetchEligibleCourses(int userId) async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.eligibleCoursesPath}')
-        .replace(queryParameters: {'userId': userId.toString()});
+  Future<List<Course>> fetchEligibleCourses() async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.eligibleCoursesPath}');
 
     final http.Response response;
     try {
