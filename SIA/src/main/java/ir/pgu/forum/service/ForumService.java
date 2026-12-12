@@ -98,7 +98,7 @@ public class ForumService {
 
         User author = thread.getAuthor();
         boolean isMine = isOwner(author, currentUser);
-        boolean canDelete = isMine || isModerator(currentUser);
+        boolean canDelete = isMine || isAdmin(currentUser);
 
         return new ThreadDetailResponse(
                 thread.getId(),
@@ -124,10 +124,10 @@ public class ForumService {
         ForumThread thread = findThread(threadId);
 
         boolean isMine = isOwner(thread.getAuthor(), currentUser);
-        if (!isMine && !isModerator(currentUser)) {
+        if (!isMine && !isAdmin(currentUser)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "فقط نویسنده، مسئول یا مدیر می‌توانند این موضوع را حذف کنند."
+                    "فقط نویسنده یا مدیر می‌توانند این موضوع را حذف کنند."
             );
         }
 
@@ -185,7 +185,7 @@ public class ForumService {
         }
 
         boolean isMine = isOwner(post.getAuthor(), currentUser);
-        if (!isMine && !isModerator(currentUser)) {
+        if (!isMine && !isAdmin(currentUser)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "شما اجازه حذف این پست را ندارید."
@@ -201,7 +201,7 @@ public class ForumService {
     ) {
         User author = thread.getAuthor();
         boolean isMine = isOwner(author, currentUser);
-        boolean canDelete = isMine || isModerator(currentUser);
+        boolean canDelete = isMine || isAdmin(currentUser);
 
         return new ThreadSummaryResponse(
                 thread.getId(),
@@ -225,7 +225,7 @@ public class ForumService {
         ForumPost parent = post.getParentPost();
 
         boolean isMine = isOwner(author, currentUser);
-        boolean canDelete = isMine || isModerator(currentUser);
+        boolean canDelete = isMine || isAdmin(currentUser);
 
         String parentAuthorName = parent != null ? formatUserName(parent.getAuthor()) : null;
         String parentPreview = parent != null ? buildPreview(parent.getContent()) : null;
@@ -281,6 +281,10 @@ public class ForumService {
                 && currentUser.getId() != null
                 && author != null
                 && author.getId().equals(currentUser.getId());
+    }
+
+    private boolean isAdmin(User currentUser) {
+        return currentUser != null && currentUser.getRole() == Role.ADMIN;
     }
 
     private String formatUserName(User user) {
