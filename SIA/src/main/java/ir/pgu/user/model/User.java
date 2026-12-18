@@ -30,19 +30,23 @@ public class User {
     @Column(unique = true)
     private String phoneNumber;
 
-    @Column(nullable = false)
+    // رمز عبور برای کاربران LMS نال‌پذیر است
+    @Column(nullable = true)
     private String password;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role = Role.STUDENT;
 
+    // منبع ورود کاربر: لوکال یا سامانه مودل
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AuthSource authSource = AuthSource.LOCAL;
 
     private LocalDateTime createdAt;
 
     @PrePersist
-   public void setTime(){
-       createdAt = LocalDateTime.now();
-   }
-
+    public void setTime() {
+        createdAt = LocalDateTime.now();
+    }
 }

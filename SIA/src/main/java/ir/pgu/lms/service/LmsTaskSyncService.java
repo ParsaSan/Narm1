@@ -1,0 +1,120 @@
+package ir.pgu.lms.service;
+
+import ir.pgu.course.model.Course;
+import ir.pgu.course.repository.CourseRepository;
+import ir.pgu.lms.client.LmsClient;
+import ir.pgu.lms.dto.LmsEventDto;
+import ir.pgu.task.model.Task;
+import ir.pgu.task.model.TaskSource;
+import ir.pgu.task.model.TaskStatus;
+import ir.pgu.task.model.TaskType;
+import ir.pgu.task.repository.TaskRepository;
+import ir.pgu.user.model.User;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class LmsTaskSyncService {
+
+    private final LmsClient lmsClient;
+    private final TaskRepository taskRepository;
+    private final CourseRepository courseRepository;
+
+    /**
+     * همگام‌سازی تکالیف کاربر از سامانه LMS
+     * @param user کاربری که تکالیفش همگام می‌شود
+     * @param rawLmsToken توکن معتبر LMS
+     * @return تعداد تکالیف بررسی/به‌روزرسانی شده
+     */
+    @Transactional
+    public int syncUserTasks(User user, String rawLmsToken) {
+        log.info("Starting LMS task synchronization for user: {}", user.getStudentNumber());
+
+        List<LmsEventDto> events = lmsClient.fetchEvents(rawLmsToken);
+        if (events == null || events.isEmpty()) {
+            log.info("No LMS events found for user: {}", user.getStudentNumber());
+            return 0;
+        }
+
+        int syncedCount = 0;
+        for (LmsEventDto event : events) {
+            if (event.getExternalId() == null) continue;
+
+            String externalId = String.valueOf(event.getExternalId());
+            Optional<Task> existingTaskOpt = taskRepository.findByUserAndSourceAndExternalId(user, TaskSource.LMS, externalId);
+
+            // تطبیق اختیاری درس با پایگاه داده دروس داخلی بر اساس نام درس
+            Course matchedCourse = matchCourseByName(event.getCourseName());
+
+            // تشخیص نوع تکلیف (آزمون یا تمرین)
+            TaskType type = resolveTaskType(event.getTitle());
+
+            if (existingTaskOpt.isPresent()) {
+                // آپدیت تسک موجود - دقت کنید وضعیت دستی تغییر یافته کاربر دست نخورده باقی می‌ماند!
+                Task existing = existingTaskOpt.get();
+                existing.setTitle(event.getTitle());
+                existing.setDescription(event.getDescription());
+                existing.setDueDate(event.getDueDate());
+                existing.setCourseName(event.getCourseName());
+                if (matchedCourse != null) {
+                    existing.setCourse(matchedCourse);
+                }
+                taskRepository.save(existing);
+            } else {
+                // ثبت تسک جدید با وضعیت پیش‌فرض TODO
+                Task newTask = Task.builder()
+                        .user(user)
+                        .title(event.getTitle())
+                        .description(event.getDescription())
+                        .type(type)
+                        .status(TaskStatus.TODO)
+                        .dueDate(event.getDueDate())
+                        .course(matchedCourse)
+                        .courseName(event.getCourseName())
+                        .source(TaskSource.LMS)
+                        .externalId(externalId)
+                        .build();
+                taskRepository.save(newTask);
+            }
+            syncedCount++;
+        }
+
+        log.info("Successfully synced {} LMS tasks for user: {}", syncedCount, user.getStudentNumber());
+        return syncedCount;
+    }
+
+    /**
+     * تطبیق هوشمند نام درس مودل با دروس موجود در دیتابیس
+     */
+    private Course matchCourseByName(String lmsCourseName) {
+        if (lmsCourseName == null || lmsCourseName.isBlank()) return null;
+        try {
+            return courseRepository.findAll().stream()
+                    .filter(c -> c.getTitle() != null && lmsCourseName.contains(c.getTitle()))
+                    .findFirst()
+                    .orElse(null);
+        } catch (Exception e) {
+            log.warn("Could not match LMS course with DB courses: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * تشخیص نوع رویداد از روی عنوان (آزمون/کوییز یا تمرین معمولی)
+     */
+    private TaskType resolveTaskType(String title) {
+        if (title == null) return TaskType.ASSIGNMENT;
+        String lower = title.toLowerCase();
+        if (lower.contains("امتحان") || lower.contains("آزمون") || lower.contains("کوییز") || lower.contains("quiz") || lower.contains("exam")) {
+            return TaskType.EXAM;
+        }
+        return TaskType.ASSIGNMENT;
+    }
+}
