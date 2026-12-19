@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-@Component
+//@Component
 @Order(3)   // بعد از CourseDataInitializer (1) و CourseDetailInitializer (2)
 @Profile("!prod")
 @RequiredArgsConstructor
