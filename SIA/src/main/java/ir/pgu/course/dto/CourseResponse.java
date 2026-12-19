@@ -14,6 +14,11 @@ public class CourseResponse {
     private final boolean enrolled;
     private final boolean accessible;
     private final String lockedReason;
+    private final String academicStatus;
+    private final String term;
+    private final String groupNo;
+    private final String deliveryMode;
+    private final String scheduleText;
 
     // Constructor قبلی برای حفظ سازگاری
     public CourseResponse(Long id, String code, String title,
@@ -26,11 +31,26 @@ public class CourseResponse {
     }
 
     // Constructor جدید
+    // Constructor ۱۱ آرگومانی (حفظ سازگاری)
     public CourseResponse(Long id, String code, String title,
                           String englishTitle, String description,
                           Integer units, String type, String instructor,
                           boolean enrolled, boolean accessible,
                           String lockedReason) {
+
+        this(id, code, title, englishTitle, description,
+                units, type, instructor, enrolled, accessible, lockedReason,
+                null, null, null, null, null);
+    }
+
+    // Constructor کامل
+    public CourseResponse(Long id, String code, String title,
+                          String englishTitle, String description,
+                          Integer units, String type, String instructor,
+                          boolean enrolled, boolean accessible,
+                          String lockedReason,
+                          String academicStatus, String term, String groupNo,
+                          String deliveryMode, String scheduleText) {
 
         this.id = id;
         this.code = code;
@@ -43,6 +63,11 @@ public class CourseResponse {
         this.enrolled = enrolled;
         this.accessible = accessible;
         this.lockedReason = lockedReason;
+        this.academicStatus = academicStatus;
+        this.term = term;
+        this.groupNo = groupNo;
+        this.deliveryMode = deliveryMode;
+        this.scheduleText = scheduleText;
     }
 
     public Long getId() { return id; }
@@ -56,4 +81,9 @@ public class CourseResponse {
     public boolean isEnrolled() { return enrolled; }
     public boolean isAccessible() { return accessible; }
     public String getLockedReason() { return lockedReason; }
+    public String getAcademicStatus() { return academicStatus; }
+    public String getTerm() { return term; }
+    public String getGroupNo() { return groupNo; }
+    public String getDeliveryMode() { return deliveryMode; }
+    public String getScheduleText() { return scheduleText; }
 }

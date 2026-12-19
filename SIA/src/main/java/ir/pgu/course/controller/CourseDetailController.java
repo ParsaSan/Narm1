@@ -6,7 +6,9 @@ import ir.pgu.course.model.CourseDetail;
 import ir.pgu.course.repository.CourseDetailRepository;
 import ir.pgu.course.repository.CourseRepository;
 import ir.pgu.profile.repository.EnrolledCourseRepository;
+import ir.pgu.user.model.User;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,10 +37,10 @@ public class CourseDetailController {
 
     @GetMapping("/{id}")
     public CourseDetailResponse get(@PathVariable Long id,
-                                    @RequestParam(required = false) Long userId) {
-        Course c = courseRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Ø¯Ø±Ø³ Ù¾ÛŒØ¯Ø§ Ù†Ø´Ø¯"));
+                                @AuthenticationPrincipal User currentUser) {
+    Course c = courseRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "درس پیدا نشد"));
         CourseDetail d = detailRepository.findById(id).orElse(null);
 
         List<String> chapters = (d == null || d.getChapters() == null || d.getChapters().isBlank())
@@ -53,9 +55,9 @@ public class CourseDetailController {
                 ? courseDescription
                 : d.getAbout();
 
-        boolean enrolled = userId != null
-                && userId > 0
-                && enrolledRepository.existsByStudentUserIdAndCourseId(userId, id);
+        boolean enrolled = currentUser != null
+                && currentUser.getId() != null
+                && enrolledRepository.existsByStudentUserIdAndCourseId(currentUser.getId(), id);
 
         return new CourseDetailResponse(
                 c.getId(),

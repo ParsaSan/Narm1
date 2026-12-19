@@ -70,12 +70,22 @@ public class ProfileService {
         return enrolledRepository.findByStudentId(studentId).stream()
                 .map(e -> {
                     Course c = e.getCourse();
+                    String instructor = (e.getInstructorName() != null
+                            && !e.getInstructorName().isBlank())
+                            ? e.getInstructorName()
+                            : c.getInstructor();
                     return new EnrolledCourseDto(
                             c.getId(),
                             c.getTitle(),
-                            c.getInstructor(),
+                            instructor,
                             c.getUnits() == null ? 0 : c.getUnits(),
-                            e.getMembershipStatus());
+                            e.getMembershipStatus(),
+                            e.getId(),
+                            e.getAcademicStatus() == null ? null : e.getAcademicStatus().name(),
+                            e.getTerm(),
+                            e.getGroupNo(),
+                            e.getDeliveryMode(),
+                            e.getScheduleText());
                 })
                 .toList();
     }

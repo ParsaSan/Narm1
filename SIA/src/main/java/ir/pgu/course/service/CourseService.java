@@ -5,14 +5,15 @@ import ir.pgu.course.dto.CourseAccessResult;
 import ir.pgu.course.dto.CourseResponse;
 import ir.pgu.course.model.Course;
 import ir.pgu.course.repository.CourseRepository;
+import ir.pgu.profile.model.EnrolledCourse;
 import ir.pgu.profile.repository.EnrolledCourseRepository;
 import ir.pgu.user.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,12 +43,14 @@ public class CourseService {
 
         List<Course> courses = getCourses(type, search);
 
-        Set<Long> enrolledCourseIds =
+        Map<Long, EnrolledCourse> enrolledByCourseId =
                 enrolledCourseRepository.findByStudentUserId(
                                 currentUser.getId()
                         ).stream()
-                        .map(e -> e.getCourse().getId())
-                        .collect(Collectors.toSet());
+                        .collect(Collectors.toMap(
+                                e -> e.getCourse().getId(),
+                                e -> e,
+                                (first, second) -> first));
 
         return courses.stream()
                 .map(course -> {
@@ -57,6 +60,15 @@ public class CourseService {
                                     currentUser, course
                             );
 
+                    EnrolledCourse enrollment =
+                            enrolledByCourseId.get(course.getId());
+
+                    String instructor = (enrollment != null
+                            && enrollment.getInstructorName() != null
+                            && !enrollment.getInstructorName().isBlank())
+                            ? enrollment.getInstructorName()
+                            : course.getInstructor();
+
                     return new CourseResponse(
                             course.getId(),
                             course.getCode(),
@@ -65,10 +77,17 @@ public class CourseService {
                             course.getDescription(),
                             course.getUnits(),
                             course.getType(),
-                            course.getInstructor(),
-                            enrolledCourseIds.contains(course.getId()),
+                            instructor,
+                            enrollment != null,
                             accessResult.accessible(),
-                            accessResult.lockedReason()
+                            accessResult.lockedReason(),
+                            enrollment == null || enrollment.getAcademicStatus() == null
+                                    ? null
+                                    : enrollment.getAcademicStatus().name(),
+                            enrollment == null ? null : enrollment.getTerm(),
+                            enrollment == null ? null : enrollment.getGroupNo(),
+                            enrollment == null ? null : enrollment.getDeliveryMode(),
+                            enrollment == null ? null : enrollment.getScheduleText()
                     );
                 })
                 .toList();

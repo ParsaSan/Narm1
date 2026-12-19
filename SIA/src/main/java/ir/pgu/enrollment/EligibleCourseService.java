@@ -17,7 +17,7 @@ import java.util.List;
 public class EligibleCourseService {
 
     public static final List<AcademicStatus> ELIGIBLE =
-            List.of(AcademicStatus.PASSED, AcademicStatus.CURRENT);
+        List.of(AcademicStatus.PASSED, AcademicStatus.CURRENT, AcademicStatus.FAILED);
 
     private final EnrolledCourseRepository enrolledRepository;
 
