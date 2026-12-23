@@ -30,17 +30,17 @@ public class SyncService {
     private final Map<Long, SyncStatusDto> statusCache = new ConcurrentHashMap<>();
 
     /**
-     * همگام‌سازی غیرهمزمان پس از لاگین با رمز موقت در حافظه
+     * اجرای غیرهمزمان و موازی همگام‌سازی LMS و ERP پس از لاگین
+     * (به‌صورت مستقل و بدون ذخیره رمز در دیتابیس)
      */
     public void triggerBackgroundSync(User user, String temporaryPassword) {
-        CompletableFuture.runAsync(() -> {
-            log.info("Triggered background sync for user: {}", user.getStudentNumber());
-            syncLmsInternal(user);
+        log.info("Triggered background sync for user: {}", user.getStudentNumber());
 
-            if (temporaryPassword != null && !temporaryPassword.isBlank()) {
-                syncErpInternal(user, temporaryPassword);
-            }
-        });
+        CompletableFuture.runAsync(() -> syncLmsInternal(user));
+
+        if (temporaryPassword != null && !temporaryPassword.isBlank()) {
+            CompletableFuture.runAsync(() -> syncErpInternal(user, temporaryPassword));
+        }
     }
 
     /**

@@ -4,7 +4,6 @@ import ir.pgu.sync.dto.ErpSyncRequest;
 import ir.pgu.sync.dto.SyncStatusDto;
 import ir.pgu.sync.service.SyncService;
 import ir.pgu.user.model.User;
-import ir.pgu.user.repository.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,7 +19,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class SyncController {
 
     private final SyncService syncService;
-    private final UserRepository userRepository;
 
     @GetMapping("/status")
     public ResponseEntity<SyncStatusDto> getSyncStatus() {
@@ -44,18 +42,11 @@ public class SyncController {
 
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
+        if (auth == null
+                || !auth.isAuthenticated()
+                || !(auth.getPrincipal() instanceof User user)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "کاربر احراز هویت نشده است.");
         }
-        String principal = auth.getName();
-        return userRepository.findByStudentNumber(principal)
-                .or(() -> {
-                    try {
-                        return userRepository.findById(Long.valueOf(principal));
-                    } catch (NumberFormatException e) {
-                        return java.util.Optional.empty();
-                    }
-                })
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد."));
+        return user;
     }
 }
