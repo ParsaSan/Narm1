@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../features/notifications/inbox.dart';
+
 import '../../core/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../features/auth/state/auth_controller.dart';
@@ -50,6 +52,7 @@ class SiaAppBar extends StatelessWidget implements PreferredSizeWidget {
         },
       ),
       actions: [
+        const InboxBell(),
         ...?actions,
       ],
     );

@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../sync/sync_home.dart';
+
 import '../../../core/app_routes.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -53,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.of(context).pushNamedAndRemoveUntil(
         AppRoutes.home,
         (_) => false,
+        arguments: SyncEntry.login,
       );
     } on ApiException catch (e) {
       if (!mounted) return;

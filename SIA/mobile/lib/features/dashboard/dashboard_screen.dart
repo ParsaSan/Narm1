@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+
+import '../../features/notifications/inbox.dart';
 import '../auth/state/auth_controller.dart';
 import '../course/presentation/course_detail_screen.dart';
 import '../course/presentation/course_list_screen.dart';
 import '../profile/screens/student_profile_screen.dart';
 import '../review/presentation/instructor_list_screen.dart';
+import '../../core/network/auth_http_client.dart';
+import '../../core/network/api_client.dart';
+import '../../core/theme/app_colors.dart';
+import '../tasks/tasks.dart';
 import 'admin_dashboard_view.dart';
 import 'dashboard_models.dart';
 import 'dashboard_api_service.dart';
@@ -13,7 +19,8 @@ class DashboardScreen extends StatefulWidget {
   /// فقط نمای ادمین از آن استفاده می‌کند.
   final void Function(int index)? onOpenTab;
 
-  const DashboardScreen({Key? key, this.onOpenTab}) : super(key: key);
+  final DashboardApiService? service;
+  const DashboardScreen({Key? key, this.service, this.onOpenTab}) : super(key: key);
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -25,55 +32,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const int _resourcesTab = 3;
   static const int _reportsTab = 5; // فقط برای ادمین وجود دارد
 
-  final DashboardApiService _apiService = DashboardApiService();
-
-  bool _isLoading = true;
-  String? _errorMessage;
-
-  DashboardStatsModel? _stats;
+  final owner = authController.user;
+  final sample = authController.isDemo;
+  bool get _isAdmin => owner?.isAdmin ?? false;
+  bool get active => mounted && identical(owner, authController.user);
+  late final http = AuthHttpClient(null, () => active);
+  late final api = widget.service ?? DashboardApiService(api: ApiClient(client: http));
+  final busy = <String>{};
+  final failed = <String>{};
+  DashboardStatsModel? stats;
+  List<Task> upcoming = [];
   List<BannerModel> _banners = [];
   List<RecentCourseModel> _recentCourses = [];
-
-  bool get _isAdmin => authController.user?.isAdmin ?? false;
 
   @override
   void initState() {
     super.initState();
-    _loadDashboardData();
+    if (!_isAdmin) _loadDashboardData();
+  }
+
+  @override
+  void dispose() {
+    if (!sample && widget.service == null && !_isAdmin) http.close();
+    super.dispose();
+  }
+
+  Future<void> load<T>(String key, Future<T> Function() fetch, void Function(T) save) async {
+    if (!active || busy.contains(key)) return;
+    setState(() {
+      busy.add(key);
+      failed.remove(key);
+    });
+    try {
+      final value = await fetch();
+      if (active) save(value);
+    } catch (_) {
+      if (active) failed.add(key);
+    } finally {
+      if (active) setState(() => busy.remove(key));
+    }
   }
 
   Future<void> _loadDashboardData() async {
-    // ادمین آمار دانشجویی ندارد، پس چیزی از سرور نمی‌گیریم
-    if (_isAdmin) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = null;
-      });
+    if (!active) return;
+    if (sample) {
+      stats = const DashboardStatsModel(currentTerm: 4, currentTermUnits: 16,
+          currentTermCoursesCount: 6, passedUnits: 48, totalGpa: 17.32, terms: [
+        (label: '۱۴۰۲ • پاییز', gpa: 16.6),
+        (label: '۱۴۰۲ • بهار', gpa: 18.1),
+      ]);
+      upcoming = [Task(1, 'تحویل تمرین', DateTime.now().add(const Duration(days: 1)),
+          course: 'مهندسی نرم‌افزار', lms: true)];
+      setState(() {});
       return;
     }
-
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final stats = await _apiService.fetchStats();
-      final banners = await _apiService.fetchBanners();
-      final recentCourses = await _apiService.fetchRecentCourses();
-
-      setState(() {
-        _stats = stats;
-        _banners = banners;
-        _recentCourses = recentCourses;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _errorMessage = 'امکان اتصال به سرور وجود ندارد. آیا سرور روشن است؟';
-        _isLoading = false;
-      });
-    }
+    await Future.wait([
+      load('stats', api.fetchStats, (v) => stats = v),
+      load('tasks', api.fetchUpcoming, (v) => upcoming = v),
+      load('banners', api.fetchBanners, (v) => _banners = v),
+      load('courses', api.fetchRecentCourses, (v) => _recentCourses = v),
+    ]);
   }
 
   @override
@@ -86,7 +104,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           centerTitle: true,
           elevation: 0,
           actions: [
-            IconButton(
+            const InboxBell(),
+            if (!sample) IconButton(
               icon: const Icon(Icons.person_outline),
               tooltip: 'پروفایل دانشجو',
               onPressed: () {
@@ -114,226 +133,100 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   );
                 },
               )
-            : _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _errorMessage != null
-            ? _buildErrorView()
             : RefreshIndicator(
           onRefresh: _loadDashboardData,
+          child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildWelcomeHeader(),
-                const SizedBox(height: 20),
-                _buildStatsSection(),
-                const SizedBox(height: 25),
-                _buildBannersSection(),
-                const SizedBox(height: 25),
-                _buildRecentCoursesSection(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildWelcomeHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'سلام، دانشجو عزیز! 👋',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 6),
-          Text(
-            'به سامانه یکپارچه دروس و منابع خوش آمدید.',
-            style: TextStyle(fontSize: 13, color: Colors.grey),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsSection() {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildAdvancedStatCard(
-            title: 'ترم ${_stats?.currentTerm ?? 5}',
-            subtitle: '${_stats?.passedUnits ?? 0} واحد گذرانده',
-            icon: Icons.calendar_today,
-            tag: 'ترم جاری',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildAdvancedStatCard(
-            title: '${_stats?.currentTermUnits ?? 0} واحد',
-            subtitle: '${_stats?.currentTermCoursesCount ?? 0} درس انتخابی',
-            icon: Icons.assignment_outlined,
-            tag: 'واحدهای ترم',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: InkWell(
-            onTap: _showGpaChartDialog,
-            borderRadius: BorderRadius.circular(12),
-            child: _buildAdvancedStatCard(
-              title: _stats?.gpaTrend ?? 'صعودی',
-              subtitle: 'مشاهده نمودار معدل 📊',
-              icon: Icons.trending_up,
-              tag: 'عملکرد تحصیلی',
-              isClickable: true,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAdvancedStatCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required String tag,
-    bool isClickable = false,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isClickable ? Colors.blue.withOpacity(0.5) : Colors.white10,
-        ),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: Theme.of(context).colorScheme.primary, size: 18),
-              const SizedBox(width: 4),
-              Text(
-                tag,
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
-                maxLines: 1,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 10,
-              color: isClickable ? Colors.lightBlueAccent : Colors.white70,
-              fontWeight: isClickable ? FontWeight.bold : FontWeight.normal,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showGpaChartDialog() {
-    final gpas = _stats?.pastTermGpas ?? [15.5, 16.2, 16.8, 17.1, 17.75];
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: const Row(
-              children: [
-                Icon(Icons.insights, color: Colors.blueAccent),
-                SizedBox(width: 8),
-                Text('نمودار روند معدل ترم‌ها', style: TextStyle(fontSize: 16)),
-              ],
-            ),
-            content: SizedBox(
-              width: 320,
-              height: 200,
-              child: Column(
-                children: [
-                  const Text(
-                    'روند پیشرفت معدل در ترم‌های گذشته:',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: List.generate(gpas.length, (index) {
-                        final gpa = gpas[index];
-                        final barHeight = (gpa / 20.0) * 110.0;
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(
-                              gpa.toString(),
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              width: 24,
-                              height: barHeight,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [Colors.blueAccent, Colors.cyanAccent],
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'ترم ${index + 1}',
-                              style: const TextStyle(fontSize: 10, color: Colors.grey),
-                            ),
-                          ],
-                        );
-                      }),
-                    ),
-                  ),
+                Text('سلام، ${owner?.fullName.trim().isNotEmpty == true ? owner!.fullName : "دانشجو"}',
+                    style: Theme.of(context).textTheme.titleLarge),
+                if (sample) const Chip(label: Text('داشبورد آزمایشی • داده‌های نمونه')),
+                section('stats', 'آمار تحصیلی', academic),
+                section('tasks', 'تکالیف پیش‌رو', tasks),
+                if (!sample) ...[
+                  section('banners', '', _buildBannersSection),
+                  section('courses', '', _buildRecentCoursesSection),
                 ],
-              ),
+              ],
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('بستن'),
-              ),
-            ],
           ),
-        );
-      },
+        )),
+        ),
+      ),
     );
   }
+
+  static const missing = 'داده موجود نیست';
+
+  Widget section(String key, String title, Widget Function() content) => Padding(
+    padding: const EdgeInsets.only(top: 20),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
+      if (busy.contains(key))
+        const LinearProgressIndicator()
+      else if (failed.contains(key))
+        TextButton(onPressed: _loadDashboardData, child: Text(switch (key) {
+          'stats' => '$missing • تلاش دوباره',
+          'tasks' => 'دریافت تکالیف ممکن نشد • تلاش دوباره',
+          'banners' => 'دریافت بنرها ممکن نشد • تلاش دوباره',
+          _ => 'دریافت دروس ممکن نشد • تلاش دوباره',
+        }))
+      else
+        content(),
+    ]),
+  );
+
+  Widget academic() {
+    final terms = stats?.terms ?? const <TermGrade>[];
+    return Card(color: AppColors.surface, child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(spacing: 32, runSpacing: 10, children: [
+          metric('شماره ترم', stats?.currentTerm?.toString()),
+          metric('واحدهای ترم', stats?.currentTermUnits?.toString()),
+          metric('تعداد دروس جاری', stats?.currentTermCoursesCount?.toString()),
+          metric('واحد گذرانده', stats?.passedUnits?.toString()),
+          metric('معدل کل', stats?.totalGpa?.toStringAsFixed(2)),
+        ]),
+        const Divider(height: 28),
+        const Text('معدل ترم‌ها'),
+        if (terms.isEmpty) const Text(missing),
+        for (final t in terms) ...[
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: Text(t.label)),
+            Text(t.gpa.toStringAsFixed(2)),
+          ]),
+          const SizedBox(height: 4),
+          LinearProgressIndicator(value: t.gpa / 20, minHeight: 8,
+              color: AppColors.primaryLight, backgroundColor: AppColors.tagBg),
+        ],
+      ]),
+    ));
+  }
+
+  Widget metric(String label, String? value) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [Text(label), Text(value ?? missing, style: const TextStyle(
+        color: AppColors.primaryLight, fontSize: 18, fontWeight: FontWeight.bold))],
+  );
+
+  Widget tasks() => Column(children: [
+    if (upcoming.isEmpty) const Text('تکلیف پیش‌رو ندارید.'),
+    for (final t in upcoming.take(5))
+      Card(color: AppColors.surface, child: ListTile(
+        leading: const Icon(Icons.event_outlined),
+        title: Text(t.title),
+        subtitle: Text([if (t.course != null) t.course!,
+          t.due!.toString().substring(0, 16)].join(' • ')),
+        onTap: widget.onOpenTab == null ? null : () => widget.onOpenTab!(2),
+      )),
+  ]);
 
   Widget _buildBannersSection() {
     if (_banners.isEmpty) return const SizedBox.shrink();
@@ -374,14 +267,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Text(
                       banner.title,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 6),
                     Text(
                       banner.subtitle,
-                      style: const TextStyle(fontSize: 12, color: Colors.white70),
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -399,8 +292,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             const Text(
               'آخرین دروس مشاهده‌شده',
@@ -424,7 +318,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(height: 10),
         if (_recentCourses.isEmpty)
-          const Text('هنوز درسی مشاهده نشده است.', style: TextStyle(color: Colors.grey))
+          const Text('هنوز درسی مشاهده نشده است.', style: TextStyle(color: AppColors.textSecondary))
         else
           ListView.separated(
             shrinkWrap: true,
@@ -454,7 +348,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white10),
+                    border: Border.all(color: AppColors.outline),
                   ),
                   child: Row(
                     children: [
@@ -474,12 +368,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             const SizedBox(height: 4),
                             Text(
                               'استاد: ${course.instructor}',
-                              style: const TextStyle(fontSize: 12, color: Colors.grey),
+                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+                      const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
                     ],
                   ),
                 ),
@@ -487,32 +381,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             },
           ),
       ],
-    );
-  }
-
-  Widget _buildErrorView() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.cloud_off, size: 60, color: Colors.redAccent),
-            const SizedBox(height: 16),
-            Text(
-              _errorMessage ?? 'خطایی رخ داد',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: _loadDashboardData,
-              icon: const Icon(Icons.refresh),
-              label: const Text('تلاش مجدد'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
