@@ -5,9 +5,33 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a7261061-6de2-4e20-ad75-2285c7d3bff6" name="Changes" comment="task finished">
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/controller/NotificationController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/dto/NotificationResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/dto/ReminderSettingRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/dto/ReminderSettingResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/model/Notification.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/model/NotificationType.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/model/ReminderOffset.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/model/ReminderSetting.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/repository/NotificationRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/repository/ReminderSettingRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/scheduler/TaskReminderScheduler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/notification/service/NotificationService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/task/controller/TaskController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/task/dto/TaskRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/task/dto/TaskResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/task/service/TaskService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/user/dto/AuthResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/dto/AuthResponse.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/user/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/user/service/AuthService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/SiaApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/SiaApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/controller/DashboardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/controller/DashboardController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/model/DashboardStats.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/model/DashboardStats.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/model/RecentCourse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/model/RecentCourse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/repository/RecentCourseRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/repository/RecentCourseRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/service/DashboardService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/dashboard/service/DashboardService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/lms/service/LmsTaskSyncService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/lms/service/LmsTaskSyncService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/sync/service/SyncService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/sync/service/SyncService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/pgu/task/repository/TaskRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/pgu/task/repository/TaskRepository.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -56,6 +80,9 @@
   &quot;associatedIndex&quot;: 8
 }</component>
   <component name="ProjectId" id="3LNFG4vwhfyiE1VFEqFvWvxdbBG" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -149,6 +176,12 @@
           <line>17</line>
           <properties field="studentNumber" class="ir.pgu.user.dto.AuthResponse" />
           <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-field">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/pgu/lms/service/LmsTaskSyncService.java</url>
+          <line>28</line>
+          <properties field="courseRepository" class="ir.pgu.lms.service.LmsTaskSyncService" />
+          <option name="timeStamp" value="2" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
