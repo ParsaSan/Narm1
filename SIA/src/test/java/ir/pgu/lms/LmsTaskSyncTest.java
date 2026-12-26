@@ -45,7 +45,7 @@ class LmsTaskSyncTest {
     private final LmsTaskSyncService service = new LmsTaskSyncService(client, tasks, mock(CourseRepository.class));
 
     private void respond(String parameter, String json) {
-        var target = parameter.startsWith("core_calendar") ? server : status;
+        var target = parameter.startsWith("core_calendar_get_action") ? server : status;
         target.expect(content().string(containsString(parameter)))
                 .andRespond(withSuccess(json, MediaType.APPLICATION_JSON));
     }
@@ -70,6 +70,147 @@ class LmsTaskSyncTest {
         Task task = Task.builder().source(TaskSource.LMS).externalId(id).status(status).build();
         when(tasks.findByUserAndSourceAndExternalId(user, TaskSource.LMS, id)).thenReturn(Optional.of(task));
         return task;
+    }
+
+    private void pending(Task... records) {
+        when(tasks.findByUserAndSourceAndStatusNot(user, TaskSource.LMS, TaskStatus.DONE))
+                .thenReturn(List.of(records));
+    }
+
+    private void historyAccess() {
+        respond("core_webservice_get_site_info", """
+                {"functions":[{"name":"core_calendar_get_calendar_events"},
+                             {"name":"mod_assign_get_submission_status"},{"name":"mod_quiz_get_user_attempts"}]}
+                """);
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void currentAndHistoricalEventsShareOneStatusLookup(CapturedOutput output) {
+        Task current = existing("21", TaskStatus.TODO);
+        Task old = existing("22", TaskStatus.DOING);
+        pending(current, old);
+        respond("core_calendar_get_action_events", """
+                {"events":[{"id":21,"modulename":"assign","instance":41}]}
+                """);
+        respond("core_webservice_get_site_info", """
+                {"functions":[{"name":"core_course_get_course_module"},{"name":"mod_assign_get_submission_status"},
+                              {"name":"core_calendar_get_calendar_events"}]}
+                """);
+        module(41, "assign");
+        respond("assignid=141", """
+                {"lastattempt":{"submission":{"status":"submitted"}}}
+                """);
+        respond("core_calendar_get_calendar_events", """
+                {"events":[{"id":22,"modulename":"assign","instance":141}]}
+                """);
+        assertEquals(2, service.syncUserTasks(user, "fake"));
+        assertEquals(TaskStatus.DONE, current.getStatus());
+        assertEquals(TaskStatus.DONE, old.getStatus());
+        assertTrue(output.getAll().contains("missingEvents=1 matchedMissing=1 confirmedMissing=1"));
+        server.verify();
+        status.verify();
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void submittedTaskMissingFromActionFeedUsesActualInstanceAndKeepsMetadata(CapturedOutput output) {
+        Task old = existing("808", TaskStatus.DOING);
+        old.setTitle("lexer");
+        old.setDescription("private-notes");
+        pending(old, existing("invalid", TaskStatus.TODO));
+        respond("core_calendar_get_action_events", """
+                {"events":[]}
+                """);
+        historyAccess();
+        status.expect(content().string(containsString("core_calendar_get_calendar_events")))
+                .andExpect(content().string(containsString("events%5Beventids%5D%5B0%5D=808")))
+                .andRespond(withSuccess("""
+                        {"events":[{"id":999,"modulename":"assign","instance":77},
+                                   {"id":808,"name":"changed","modulename":"assign","instance":54}]}
+                        """, MediaType.APPLICATION_JSON));
+        respond("assignid=54", """
+                {"lastattempt":{"submission":{"status":"submitted"}}}
+                """);
+        assertEquals(1, service.syncUserTasks(user, "private-token"));
+        verify(tasks).save(old);
+        assertEquals(TaskStatus.DONE, old.getStatus());
+        assertEquals("lexer", old.getTitle());
+        assertEquals("private-notes", old.getDescription());
+        assertTrue(output.getAll().contains("missingEvents=1 matchedMissing=1 confirmedMissing=1"));
+        assertFalse(output.getAll().contains("private-"));
+        assertFalse(output.getAll().contains("lexer"));
+        server.verify();
+        status.verify();
+    }
+
+    @Test
+    void hiddenDraftAndPreviewStayPendingWhileFinishedQuizIsConfirmed() {
+        Task hidden = existing("10", TaskStatus.DOING);
+        Task draft = existing("11", TaskStatus.DOING);
+        Task preview = existing("12", TaskStatus.TODO);
+        Task finished = existing("13", TaskStatus.DOING);
+        pending(hidden, draft, preview, finished);
+        respond("core_calendar_get_action_events", """
+                {"events":[{"id":1,"name":"current"}]}
+                """);
+        historyAccess();
+        respond("core_calendar_get_calendar_events", """
+                {"events":[{"id":11,"modulename":"assign","instance":51},
+                           {"id":12,"modulename":"quiz","instance":52},
+                           {"id":13,"modulename":"quiz","instance":53}]}
+                """);
+        respond("assignid=51", """
+                {"lastattempt":{"submission":{"status":"draft"}}}
+                """);
+        respond("quizid=52", """
+                {"attempts":[{"state":"finished","preview":1}]}
+                """);
+        respond("quizid=53", """
+                {"attempts":[{"state":"finished","preview":0}]}
+                """);
+        assertEquals(2, service.syncUserTasks(user, "fake"));
+        assertEquals(TaskStatus.DOING, hidden.getStatus());
+        assertEquals(TaskStatus.DOING, draft.getStatus());
+        assertEquals(TaskStatus.TODO, preview.getStatus());
+        assertEquals(TaskStatus.DONE, finished.getStatus());
+        verify(tasks, times(2)).save(any());
+        server.verify();
+        status.verify();
+    }
+
+    @Test
+    void noPermissionForHistoryDoesNotImplyCompletion() {
+        Task old = existing("8", TaskStatus.DOING);
+        pending(old);
+        respond("core_calendar_get_action_events", """
+                {"events":[]}
+                """);
+        respond("core_webservice_get_site_info", """
+                {"functions":[{"name":"mod_assign_get_submission_status"}]}
+                """);
+        assertEquals(0, service.syncUserTasks(user, "fake"));
+        assertEquals(TaskStatus.DOING, old.getStatus());
+        verify(tasks, never()).save(any());
+        server.verify();
+        status.verify();
+    }
+
+    @Test
+    void historicalTimeoutKeepsCurrentSyncAndManualProgress() {
+        Task old = existing("8", TaskStatus.DOING);
+        pending(old);
+        respond("core_calendar_get_action_events", """
+                {"events":[{"id":1,"name":"current"}]}
+                """);
+        historyAccess();
+        status.expect(content().string(containsString("core_calendar_get_calendar_events")))
+                .andRespond(withException(new SocketTimeoutException()));
+        assertEquals(1, service.syncUserTasks(user, "fake"));
+        verify(tasks).save(argThat(t -> "1".equals(t.getExternalId())));
+        assertEquals(TaskStatus.DOING, old.getStatus());
+        server.verify();
+        status.verify();
     }
 
     @Test
@@ -157,7 +298,8 @@ class LmsTaskSyncTest {
                                 """.getBytes(StandardCharsets.UTF_8));
                     } else if (body.contains("core_webservice_get_site_info")) {
                         out.write("""
-                                {"functions":[{"name":"core_course_get_course_module"},{"name":"mod_assign_get_submission_status"}]}
+                                {"functions":[{"name":"core_course_get_course_module"},{"name":"mod_assign_get_submission_status"},
+                                              {"name":"core_calendar_get_calendar_events"}]}
                                 """.getBytes(StandardCharsets.UTF_8));
                     } else if (body.contains("cmid=41") || body.contains("cmid=42")) {
                         int id = body.contains("cmid=41") ? 41 : 42;
@@ -188,12 +330,16 @@ class LmsTaskSyncTest {
             Task first = existing("1", TaskStatus.DOING);
             Task second = existing("2", TaskStatus.DONE);
             Task last = existing("3", TaskStatus.DOING);
+            Task omitted = existing("4", TaskStatus.DOING);
+            pending(first, last, omitted);
 
             try {
                 assertTimeoutPreemptively(Duration.ofSeconds(7), () ->
                         assertEquals(3, sync.syncUserTasks(user, "fake")));
                 assertEquals(List.of("stall", "trickle"), calls);
-                assertTrue(output.getAll().contains("timeouts=2 skippedAfterDeadline=1"));
+                assertTrue(output.getAll().contains("timeouts=2 skippedAfterDeadline=2"));
+                assertTrue(output.getAll().contains("missingEvents=1 matchedMissing=0 confirmedMissing=0"));
+                assertEquals(TaskStatus.DOING, omitted.getStatus());
                 assertEquals(TaskStatus.DOING, first.getStatus());
                 assertEquals(TaskStatus.DONE, second.getStatus());
                 assertEquals(TaskStatus.DOING, last.getStatus());

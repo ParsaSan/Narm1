@@ -27,6 +27,8 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     List<Task> findByUser(User user);
 
+    List<Task> findByUserAndSourceAndStatusNot(User user, TaskSource source, TaskStatus status);
+
     @Query("""
             SELECT t FROM Task t
             WHERE t.user = :user
