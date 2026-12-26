@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import ir.pgu.notification.service.NotificationService;
 
 @Slf4j
 @Service
@@ -25,6 +26,7 @@ public class SyncService {
     private final ErpSyncService erpSyncService;
     private final LmsConnectionRepository lmsConnectionRepository;
     private final AesCryptoUtil aesCryptoUtil;
+    private final NotificationService notificationService;
 
     // نگه‌داری وضعیت سینک هر کاربر در حافظه برای پاسخ‌دهی سریع به Polling فرانت
     private final Map<Long, SyncStatusDto> statusCache = new ConcurrentHashMap<>();
@@ -71,6 +73,8 @@ public class SyncService {
 
             conn.setLastSyncedAt(LocalDateTime.now());
             lmsConnectionRepository.save(conn);
+
+            notificationService.createLmsSyncNotification(user);
 
             status.setLmsStatus(SyncState.SUCCESS);
             status.setLmsMessage("همگام‌سازی تکالیف با موفقیت انجام شد.");
