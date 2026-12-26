@@ -16,11 +16,12 @@ enum Bucket {
 
 class Task {
   const Task(this.id, this.title, this.due, {this.stage = Stage.todo,
-    this.lms = false, this.course, this.description = '', this.type = 'PERSONAL'});
+    this.lms = false, this.course, this.courseId, this.description = '', this.type = 'PERSONAL'});
 
   final int id;
   final String title, description, type;
   final String? course;
+  final int? courseId;
   final DateTime? due;
   final Stage stage;
   final bool lms;
@@ -32,7 +33,8 @@ class Task {
     lms: switch (j['source']) {
       'LMS' => true, 'MANUAL' => false, _ => throw const FormatException(),
     },
-    course: j['courseName'], description: j['description'] ?? '',
+    course: j['courseName'], courseId: j['courseId'],
+    description: j['description'] ?? '',
     type: j['type'] ?? 'PERSONAL',
   );
 
@@ -48,7 +50,8 @@ class Task {
   }
 
   Task changed({int? newId, Stage? status}) => Task(newId ?? id, title, due,
-    stage: status ?? stage, lms: lms, course: course, description: description, type: type);
+    stage: status ?? stage, lms: lms, course: course, courseId: courseId,
+    description: description, type: type);
 
   void requireManual() {
     if (lms) throw StateError('LMS tasks allow status changes only');
@@ -63,7 +66,6 @@ abstract class TaskRepository {
   Future<void> sync();
 }
 
-// Provisional DTO until TaskController is available. No mock fallback.
 class ApiTasks implements TaskRepository {
   ApiTasks(this.api, this.active);
   final ApiClient api;
@@ -79,8 +81,8 @@ class ApiTasks implements TaskRepository {
     task.requireManual();
     final body = <String, dynamic>{
       'title': task.title, 'description': task.description,
-      'dueDate': task.due?.toIso8601String(), 'type': task.type,
-      'status': task.stage.wire, 'source': 'MANUAL',
+      'dueDate': task.due?.toLocal().toIso8601String(), 'type': task.type,
+      'courseId': task.courseId,
     };
     if (task.id == 0) {
       await api.post('/tasks', body);
