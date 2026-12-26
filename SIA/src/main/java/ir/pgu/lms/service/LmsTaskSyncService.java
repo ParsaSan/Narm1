@@ -58,8 +58,8 @@ public class LmsTaskSyncService {
             TaskType type = resolveTaskType(event.getTitle());
 
             if (existingTaskOpt.isPresent()) {
-                // آپدیت تسک موجود - دقت کنید وضعیت دستی تغییر یافته کاربر دست نخورده باقی می‌ماند!
                 Task existing = existingTaskOpt.get();
+                if (event.isCompletionConfirmed()) existing.setStatus(TaskStatus.DONE);
                 existing.setTitle(event.getTitle());
                 existing.setDescription(event.getDescription());
                 existing.setDueDate(event.getDueDate());
@@ -69,13 +69,12 @@ public class LmsTaskSyncService {
                 }
                 taskRepository.save(existing);
             } else {
-                // ثبت تسک جدید با وضعیت پیش‌فرض TODO
                 Task newTask = Task.builder()
                         .user(user)
                         .title(event.getTitle())
                         .description(event.getDescription())
                         .type(type)
-                        .status(TaskStatus.TODO)
+                        .status(event.isCompletionConfirmed() ? TaskStatus.DONE : TaskStatus.TODO)
                         .dueDate(event.getDueDate())
                         .course(matchedCourse)
                         .courseName(event.getCourseName())

@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class LmsEventDto {
     private Long externalId;
+    private boolean completionConfirmed;
     private String title;
     private String description;
     private LocalDateTime dueDate;

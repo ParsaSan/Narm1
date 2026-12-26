@@ -51,6 +51,8 @@ public class MoodleRawDtos {
         private String description;
         private Long timestart;
         private Long timesort;
+        private String modulename;
+        private Long instance;
         private CourseItem course;
     }
 

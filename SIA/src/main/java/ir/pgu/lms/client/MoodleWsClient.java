@@ -1,5 +1,7 @@
 package ir.pgu.lms.client;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import ir.pgu.config.LmsProperties;
 import ir.pgu.lms.dto.LmsEventDto;
 import ir.pgu.lms.dto.LmsProfileDto;
@@ -20,7 +22,14 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 @Slf4j
 @Component
@@ -30,6 +39,18 @@ public class MoodleWsClient implements LmsClient {
 
     private final LmsProperties lmsProperties;
     private final RestTemplate restTemplate = new RestTemplate();
+
+    private static final long STATUS_BUDGET = TimeUnit.SECONDS.toNanos(5);
+    private final RestTemplate statusClient = createStatusClient();
+
+    private static RestTemplate createStatusClient() {
+        var factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(1000);
+        factory.setReadTimeout(1500);
+        return new RestTemplate(factory);
+    }
+
+    private record Activity(String function, long instance) {}
 
     @Override
     public String authenticate(String username, String password) {
@@ -124,6 +145,11 @@ public class MoodleWsClient implements LmsClient {
             return Collections.emptyList();
         }
 
+        // Scope both the budget and cached answers to this user's calendar fetch.
+        long deadline = System.nanoTime() + STATUS_BUDGET;
+        var answers = new HashMap<Activity, Boolean>();
+        Set<String> functions = res.getEvents().stream().anyMatch(e -> functionFor(e) != null)
+                ? availableFunctions(serverUrl, token, deadline) : Set.of();
         List<LmsEventDto> result = new ArrayList<>();
         for (EventItem item : res.getEvents()) {
             LocalDateTime dueDate = null;
@@ -132,8 +158,14 @@ public class MoodleWsClient implements LmsClient {
                 dueDate = LocalDateTime.ofInstant(Instant.ofEpochSecond(eventTime), ZoneId.systemDefault());
             }
 
+            String function = functionFor(item);
+            boolean completed = function != null && functions.contains(function)
+                    && answers.computeIfAbsent(new Activity(function, item.getInstance()),
+                            activity -> confirmed(serverUrl, token, activity, deadline));
+
             result.add(LmsEventDto.builder()
                     .externalId(item.getId())
+                    .completionConfirmed(completed)
                     .title(item.getName())
                     .description(item.getDescription())
                     .dueDate(dueDate)
@@ -143,6 +175,76 @@ public class MoodleWsClient implements LmsClient {
                     .build());
         }
         return result;
+    }
+
+    private static final String ASSIGN = "mod_assign_get_submission_status";
+    private static final String QUIZ = "mod_quiz_get_user_attempts";
+
+    private String functionFor(EventItem event) {
+        if (event.getInstance() == null || event.getInstance() <= 0) return null;
+        if ("assign".equals(event.getModulename())) return ASSIGN;
+        if ("quiz".equals(event.getModulename())) return QUIZ;
+        return null;
+    }
+
+    private MultiValueMap<String, String> parameters(String token, String function) {
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+        params.add("wstoken", token);
+        params.add("wsfunction", function);
+        params.add("moodlewsrestformat", "json");
+        return params;
+    }
+
+    private Set<String> availableFunctions(String url, String token, long deadline) {
+        Set<String> names = new HashSet<>();
+        JsonNode info = optionalResponse(url, parameters(token, "core_webservice_get_site_info"), deadline);
+        if (info != null) {
+            for (JsonNode function : info.path("functions")) names.add(function.path("name").asText());
+        }
+        return names;
+    }
+
+    private JsonNode optionalResponse(String url, MultiValueMap<String, String> params, long deadline) {
+        if (deadline - System.nanoTime() <= 0 || Thread.currentThread().isInterrupted()) return null;
+
+        // A trickling response can keep resetting the socket read timeout.
+        // Bound the caller's wait independently, including DNS and deserialization.
+        var request = new FutureTask<>(() -> statusClient.postForObject(url, params, JsonNode.class));
+        Thread.startVirtualThread(request);
+        try {
+            JsonNode response = request.get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS);
+            return response == null || response.has("exception") || response.has("errorcode") ? null : response;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } catch (TimeoutException ex) {
+            log.warn("LMS completion check budget exhausted");
+        } catch (ExecutionException ex) {
+            if (ex.getCause() instanceof Error error) throw error;
+            log.warn("LMS completion check unavailable for {}", params.getFirst("wsfunction"));
+        } finally {
+            request.cancel(true);
+        }
+        return null;
+    }
+
+    private boolean confirmed(String url, String token, Activity activity, long deadline) {
+        String function = activity.function();
+        var params = parameters(token, function);
+        // Moodle expects the activity instance, not the calendar event or course module ID.
+        params.add(ASSIGN.equals(function) ? "assignid" : "quizid", Long.toString(activity.instance()));
+        JsonNode response = optionalResponse(url, params, deadline);
+        if (response == null) return false;
+        if (ASSIGN.equals(function)) {
+            JsonNode last = response.path("lastattempt");
+            JsonNode submission = last.path(last.path("teamsubmission").isObject() ? "teamsubmission" : "submission");
+            return "submitted".equals(submission.path("status").asText());
+        }
+        for (JsonNode attempt : response.path("attempts")) {
+            if ("finished".equals(attempt.path("state").asText()) && !attempt.path("preview").asBoolean()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private <T> T callMoodleApi(String url, MultiValueMap<String, String> body, Class<T> responseType) {

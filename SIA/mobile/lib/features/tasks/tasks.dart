@@ -1,4 +1,31 @@
+import 'package:html/dom.dart' as dom;
+import 'package:html/parser.dart' show parseFragment;
+
 import '../../core/network/api_client.dart';
+
+String readableDescription(String input) {
+  final fragment = parseFragment(input);
+  for (final node in fragment.querySelectorAll('script,style,template,iframe')) {
+    node.remove();
+  }
+  for (final node in fragment.querySelectorAll('br,p,li,div,tr,h1,h2,h3')) {
+    node.nodes.add(dom.Text('\n'));
+  }
+  return (fragment.text ?? '').replaceAll('\u00a0', ' ').trim();
+}
+
+enum TaskFilter {
+  all('همه'), pending('در انتظار'), done('انجام‌شده'), manual('کار شخصی');
+  const TaskFilter(this.label);
+  final String label;
+
+  bool matches(Task task) => switch (this) {
+    all => true,
+    pending => task.stage != Stage.done,
+    done => task.stage == Stage.done,
+    manual => !task.lms,
+  };
+}
 
 enum Stage {
   todo('برای انجام'), doing('در حال انجام'), done('انجام‌شده');
@@ -39,6 +66,9 @@ class Task {
   );
 
   bool overdue(DateTime now) => stage != Stage.done && (due?.isBefore(now) ?? false);
+
+  bool near(DateTime now) => stage != Stage.done && due != null &&
+      !overdue(now) && due!.difference(now) <= const Duration(days: 3);
 
   Bucket group(DateTime now) {
     if (stage == Stage.done) return Bucket.done;
