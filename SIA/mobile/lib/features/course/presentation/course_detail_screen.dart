@@ -15,6 +15,7 @@ import '../data/course_detail_api_service.dart';
 
 import '../../review/presentation/reviews_tab.dart';
 class CourseDetailScreen extends StatefulWidget {
+  final DashboardApiService? dashboard;
   final Course? enrollment;
   final int courseId;
   final String title;
@@ -23,6 +24,7 @@ class CourseDetailScreen extends StatefulWidget {
   const CourseDetailScreen({
     Key? key,
     this.enrollment,
+    this.dashboard,
     required this.courseId,
     required this.title,
     required this.instructor,
@@ -54,12 +56,25 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
 
   @override
   void initState() {
-    DashboardApiService()
-        .recordVisit(widget.courseId, widget.title, widget.instructor);
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    _recordVisit();
     _loadCourse();
     _loadResources();
+  }
+
+  Future<void> _recordVisit() async {
+    try {
+      await (widget.dashboard ?? DashboardApiService())
+          .recordVisit(widget.courseId, widget.title, widget.instructor);
+    } catch (_) {
+      // A history failure must not block the course itself.
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ثبت بازدید درس ممکن نشد')),
+        );
+      }
+    }
   }
 
   Course? enrollment;

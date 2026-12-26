@@ -48,12 +48,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    if (!_isAdmin && !sample) {
+      DashboardApiService.visits.addListener(_refreshCourses);
+    }
     if (!_isAdmin) _loadDashboardData();
   }
 
   @override
   void dispose() {
     if (!sample && widget.service == null && !_isAdmin) http.close();
+    DashboardApiService.visits.removeListener(_refreshCourses);
     super.dispose();
   }
 
@@ -73,6 +77,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  bool _coursesPending = false;
+
+  // A visit can finish after a quick pop or during an earlier GET.
+  Future<void> _refreshCourses() async {
+    if (busy.contains('courses')) {
+      _coursesPending = true;
+      return;
+    }
+    do {
+      _coursesPending = false;
+      await load('courses', api.fetchRecentCourses, (v) => _recentCourses = v);
+    } while (active && _coursesPending);
+  }
+
   Future<void> _loadDashboardData() async {
     if (!active) return;
     if (sample) {
@@ -90,7 +108,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       load('stats', api.fetchStats, (v) => stats = v),
       load('tasks', api.fetchUpcoming, (v) => upcoming = v),
       load('banners', api.fetchBanners, (v) => _banners = v),
-      load('courses', api.fetchRecentCourses, (v) => _recentCourses = v),
+      _refreshCourses(),
     ]);
   }
 
@@ -143,14 +161,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('سلام، ${owner?.fullName.trim().isNotEmpty == true ? owner!.fullName : "دانشجو"}',
-                    style: Theme.of(context).textTheme.titleLarge),
+                _buildWelcomeHeader(),
                 if (sample) const Chip(label: Text('داشبورد آزمایشی • داده‌های نمونه')),
-                section('stats', 'آمار تحصیلی', academic),
+                section('stats', '', _buildStatsSection),
                 section('tasks', 'تکالیف پیش‌رو', tasks),
                 if (!sample) ...[
                   section('banners', '', _buildBannersSection),
-                  section('courses', '', _buildRecentCoursesSection),
+                  _buildRecentCoursesSection(),
                 ],
               ],
             ),
@@ -164,7 +181,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const missing = 'داده موجود نیست';
 
   Widget section(String key, String title, Widget Function() content) => Padding(
-    padding: const EdgeInsets.only(top: 20),
+    padding: EdgeInsets.only(top: key == 'courses' ? 10 : 20),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
       if (busy.contains(key))
@@ -181,40 +198,230 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ]),
   );
 
-  Widget academic() {
-    final terms = stats?.terms ?? const <TermGrade>[];
-    return Card(color: AppColors.surface, child: Padding(
+  Widget _buildWelcomeHeader() {
+    return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Wrap(spacing: 32, runSpacing: 10, children: [
-          metric('شماره ترم', stats?.currentTerm?.toString()),
-          metric('واحدهای ترم', stats?.currentTermUnits?.toString()),
-          metric('تعداد دروس جاری', stats?.currentTermCoursesCount?.toString()),
-          metric('واحد گذرانده', stats?.passedUnits?.toString()),
-          metric('معدل کل', stats?.totalGpa?.toStringAsFixed(2)),
-        ]),
-        const Divider(height: 28),
-        const Text('معدل ترم‌ها'),
-        if (terms.isEmpty) const Text(missing),
-        for (final t in terms) ...[
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: Text(t.label)),
-            Text(t.gpa.toStringAsFixed(2)),
-          ]),
-          const SizedBox(height: 4),
-          LinearProgressIndicator(value: t.gpa / 20, minHeight: 8,
-              color: AppColors.primaryLight, backgroundColor: AppColors.tagBg),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'سلام، ${owner?.fullName.trim().isNotEmpty == true ? owner!.fullName : "دانشجو"} عزیز! 👋',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'به سامانه یکپارچه دروس و منابع خوش آمدید.',
+            style: TextStyle(fontSize: 13, color: Colors.grey),
+          ),
         ],
-      ]),
-    ));
+      ),
+    );
   }
 
-  Widget metric(String label, String? value) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [Text(label), Text(value ?? missing, style: const TextStyle(
-        color: AppColors.primaryLight, fontSize: 18, fontWeight: FontWeight.bold))],
-  );
+  Widget _buildStatsSection() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildAdvancedStatCard(
+            title: stats?.currentTerm?.toString(),
+            prefix: 'ترم',
+            subtitle: stats?.passedUnits?.toString(),
+            suffix: 'واحد گذرانده',
+            icon: Icons.calendar_today,
+            tag: 'ترم جاری',
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _buildAdvancedStatCard(
+            title: stats?.currentTermUnits?.toString(),
+            unit: 'واحد',
+            subtitle: stats?.currentTermCoursesCount?.toString(),
+            suffix: 'درس انتخابی',
+            icon: Icons.assignment_outlined,
+            tag: 'واحدهای ترم',
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: InkWell(
+            onTap: _showGpaChartDialog,
+            borderRadius: BorderRadius.circular(12),
+            child: _buildAdvancedStatCard(
+              title: stats?.totalGpa?.toStringAsFixed(2),
+              prefix: 'معدل کل',
+              subtitle: stats!.terms.isEmpty ? null : 'مشاهده نمودار معدل 📊',
+              icon: Icons.trending_up,
+              tag: 'عملکرد تحصیلی',
+              isClickable: true,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAdvancedStatCard({
+    required String? title,
+    required String? subtitle,
+    String? prefix,
+    String? unit,
+    String? suffix,
+    required IconData icon,
+    required String tag,
+    bool isClickable = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isClickable ? Colors.blue.withValues(alpha: 0.5) : Colors.white10,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Theme.of(context).colorScheme.primary, size: 18),
+              const SizedBox(width: 4),
+              Flexible(
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        tag,
+                        style: const TextStyle(fontSize: 11, color: Colors.grey),
+                        maxLines: 1,
+                      ))),
+            ],
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (prefix != null) Text('$prefix '),
+                  Text(title ?? missing),
+                  if (unit != null) Text(' $unit'),
+                ]),
+              )),
+          const SizedBox(height: 4),
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  fontSize: 10,
+                  color: isClickable
+                      ? Colors.lightBlueAccent
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: isClickable ? FontWeight.bold : FontWeight.normal,
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(subtitle ?? missing),
+                  if (suffix != null) Text(' $suffix'),
+                ]),
+              )),
+        ],
+      ),
+    );
+  }
+
+  void _showGpaChartDialog() {
+    final terms = stats!.terms;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            insetPadding: const EdgeInsets.all(16),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: const Row(
+              children: [
+                Icon(Icons.insights, color: Colors.blueAccent),
+                SizedBox(width: 8),
+                Expanded(child: Text('نمودار روند معدل ترم‌ها', style: TextStyle(fontSize: 16))),
+              ],
+            ),
+            scrollable: true,
+            content: terms.isEmpty
+                ? const Text(missing)
+                : SizedBox(
+                    width: 320,
+                    child: Column(
+                      children: [
+                        const Text(
+                          'روند پیشرفت معدل در ترم‌های گذشته:',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        const SizedBox(height: 20),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: List.generate(terms.length, (index) {
+                              final term = terms[index];
+                              final gpa = term.gpa;
+                              final barHeight = (gpa / 20.0) * 110.0;
+                              return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        gpa.toStringAsFixed(2),
+                                        style: const TextStyle(
+                                            fontSize: 10, fontWeight: FontWeight.bold),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Container(
+                                        width: 24,
+                                        height: barHeight,
+                                        decoration: BoxDecoration(
+                                          gradient: const LinearGradient(
+                                            colors: [Colors.blueAccent, Colors.cyanAccent],
+                                            begin: Alignment.bottomCenter,
+                                            end: Alignment.topCenter,
+                                          ),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        term.label,
+                                        style: const TextStyle(fontSize: 10, color: Colors.grey),
+                                      ),
+                                    ],
+                                  ));
+                            }),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('بستن'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   Widget tasks() => Column(children: [
     if (upcoming.isEmpty) const Text('تکلیف پیش‌رو ندارید.'),
@@ -290,9 +497,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildRecentCoursesSection() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
+        const SizedBox(height: 20),
+        _courseHeader(),
+        section('courses', '', _courseList),
+      ],
+    );
+  }
+
+  Widget _courseHeader() => Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -309,18 +523,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     builder: (context) => const CourseListScreen(),
                   ),
                 );
-                _loadDashboardData();
+                await _refreshCourses();
               },
               icon: const Icon(Icons.list, size: 16),
               label: const Text('همه دروس', style: TextStyle(fontSize: 12)),
             ),
           ],
-        ),
-        const SizedBox(height: 10),
-        if (_recentCourses.isEmpty)
-          const Text('هنوز درسی مشاهده نشده است.', style: TextStyle(color: AppColors.textSecondary))
-        else
-          ListView.separated(
+        );
+
+  Widget _courseList() {
+    if (_recentCourses.isEmpty) {
+      return const Text('هنوز درسی مشاهده نشده است.', style: TextStyle(color: AppColors.textSecondary));
+    }
+    return ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _recentCourses.length,
@@ -335,13 +550,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (context) => CourseDetailScreen(
+                        dashboard: api,
                         courseId: course.id,
                         title: course.title,
                         instructor: course.instructor,
                       ),
                     ),
                   );
-                  _loadDashboardData();
+                  await _refreshCourses();
                 },
                 child: Container(
                   padding: const EdgeInsets.all(12),
@@ -379,8 +595,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               );
             },
-          ),
-      ],
-    );
+          );
   }
 }
