@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../data/course_model.dart';
 import '../data/course_api_service.dart';
 import 'widgets/course_card.dart';
+import 'erp_button.dart';
+import '../../auth/state/auth_controller.dart';
 import 'course_detail_screen.dart';
 import '../../dashboard/dashboard_api_service.dart';
 import '../../review/presentation/instructor_list_screen.dart';
@@ -16,6 +18,8 @@ class CourseListScreen extends StatefulWidget {
 class _CourseListScreenState extends State<CourseListScreen> {
   static const _filters = ['همه', 'تخصصی', 'پایه', 'عمومی'];
 
+  final sample = authController.isDemo;
+  int request = 0;
   String _selectedFilter = 'همه';
   String _query = '';
 
@@ -30,20 +34,30 @@ class _CourseListScreenState extends State<CourseListScreen> {
   }
 
   Future<void> _fetchCoursesFromServer() async {
+    final generation = ++request;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      final courses = await CourseApiService.fetchCourses();
-      if (!mounted) return;
+      final courses = sample ? [
+        for (final s in AccessStatus.values)
+          Course.fromJson({
+            'id': s.index + 1, 'title': 'درس آزمایشی ${s.index + 1}',
+            'academicStatus': s.name.toUpperCase(), 'units': 3,
+            'instructorName': 'استاد نمونه', 'groupNo': '۰۱',
+            'deliveryMode': s == AccessStatus.current ? 'مجازی' : 'حضوری',
+            if (s == AccessStatus.failed) 'scheduleText': 'شنبه ۱۰ تا ۱۲',
+          }),
+      ] : await CourseApiService.fetchCourses();
+      if (!mounted || generation != request) return;
       setState(() {
         _allCourses = courses;
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != request) return;
       setState(() {
         _errorMessage = 'خطا در برقراری ارتباط با سرور. آیا بک‌اند روشن است؟';
         _isLoading = false;
@@ -79,12 +93,16 @@ class _CourseListScreenState extends State<CourseListScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'فهرست دروس دانشگاهی',
+          title: Text(
+            sample ? 'دروس • نمونه آزمایشی' : 'فهرست دروس دانشگاهی',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: ErpButton(onSuccess: _fetchCoursesFromServer),
+          ),
           actions: [
-            IconButton(
+            if (!sample) IconButton(
               icon: const Icon(Icons.groups_outlined),
               tooltip: 'اساتید',
               onPressed: () => Navigator.push(
@@ -175,7 +193,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                               child: Align(
                                 alignment: AlignmentDirectional.centerStart,
                                 child: Text(
-                                  'تعداد دروس دریافتی از سرور: ${courses.length} درس',
+                                  sample ? '${courses.length} درس آزمایشی' : 'تعداد دروس دریافتی از سرور: ${courses.length} درس',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: cs.onSurface.withOpacity(0.6),
@@ -196,6 +214,15 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                         return CourseCard(
                                           course: course,
                                           onTap: () {
+                                            if (sample) {
+                                              showDialog<void>(context: context, builder: (c) =>
+                                                AlertDialog(title: Text(course.title),
+                                                  content: Text([course.accessStatus.label,
+                                                    course.instructor, course.summary, course.program].join('\n')),
+                                                  actions: [TextButton(onPressed: () => Navigator.pop(c),
+                                                    child: const Text('بستن'))]));
+                                              return;
+                                            }
                                             DashboardApiService().recordVisit(
                                               course.id,
                                               course.title,
@@ -205,6 +232,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                               context,
                                               MaterialPageRoute(
                                                 builder: (_) => CourseDetailScreen(
+                                                  enrollment: course,
                                                   courseId: course.id,
                                                   title: course.title,
                                                   instructor: course.instructor,

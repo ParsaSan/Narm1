@@ -9,16 +9,20 @@ import '../../forum/presentation/forum_tab.dart';
 import '../../resource/data/resource_model.dart';
 import '../../resource/data/resource_repository.dart';
 import '../../resource/presentation/widgets/resource_card.dart';
+import '../data/course_model.dart';
+import '../data/course_api_service.dart';
 import '../data/course_detail_api_service.dart';
 
 import '../../review/presentation/reviews_tab.dart';
 class CourseDetailScreen extends StatefulWidget {
+  final Course? enrollment;
   final int courseId;
   final String title;
   final String instructor;
 
   const CourseDetailScreen({
     Key? key,
+    this.enrollment,
     required this.courseId,
     required this.title,
     required this.instructor,
@@ -58,6 +62,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     _loadResources();
   }
 
+  Course? enrollment;
+  bool get allowed => enrollment?.canContribute ?? false;
+
   Future<void> _loadCourse() async {
     setState(() {
       _isLoading = true;
@@ -69,8 +76,20 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
       if (!mounted) return;
       setState(() {
         _course = c;
+        enrollment = widget.enrollment;
         _isLoading = false;
       });
+      // Recent-course navigation supplies only an ID. Detail.enrolled is
+      // membership, not an academic status or contribution permission.
+      if (widget.enrollment == null) {
+        try {
+          final rows = await CourseApiService.fetchCourses();
+          if (!mounted || authController.user?.id != userId) return;
+          setState(() => enrollment = rows.where((e) => e.id == widget.courseId).firstOrNull);
+        } catch (_) {
+          // General details remain readable without enrollment data.
+        }
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -252,12 +271,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                   _buildResourcesTab(),
                   ForumTab(
                     courseId: widget.courseId,
-                    canWrite: _course?.enrolled ?? false,
+                    canWrite: allowed,
                   ),
                   ReviewsTab(
                     courseId: widget.courseId,
-                    // موقت: بعد از آماده شدن accessStatus از بک عوض می‌شود
-                    canContribute: _course?.enrolled ?? false,
+                    canContribute: allowed,
                   ),
                 ],
               ),
@@ -271,7 +289,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
   Widget _buildCourseHeader() {
     final c = _course;
     final title = c?.title ?? widget.title;
-    final instructor = c?.instructor ?? widget.instructor;
+    final instructor = enrollment?.instructor.isNotEmpty == true
+        ? enrollment!.instructor : c?.instructor.isNotEmpty == true
+            ? c!.instructor : widget.instructor.isEmpty ? 'نامشخص' : widget.instructor;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -322,7 +342,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        c.enrolled ? 'عضو درس' : 'اخذ نشده',
+                        enrollment?.accessStatus.label ?? 'نامشخص',
                         style: TextStyle(
                           color: c.enrolled ? Colors.white : Colors.white70,
                           fontSize: 12,
@@ -334,14 +354,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                 ),
             ],
           ),
-          if (c != null && (c.schedule.isNotEmpty || c.location.isNotEmpty)) ...[
+          if (c != null && c.location.isNotEmpty) ...[
             const SizedBox(height: 14),
             Wrap(
               spacing: 14,
               runSpacing: 6,
               children: [
-                if (c.schedule.isNotEmpty)
-                  _buildMeta(Icons.access_time_rounded, c.schedule),
                 if (c.location.isNotEmpty)
                   _buildMeta(Icons.location_on_outlined, c.location),
               ],
@@ -431,6 +449,19 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _buildCard(
+          title: 'برنامه درس',
+          child: Text([
+            enrollment?.summary ?? (c.units > 0 ? '${c.units} واحد • گروه نامشخص' : 'واحد و گروه نامشخص'),
+            if (enrollment?.scheduleText.isNotEmpty == true)
+              enrollment!.scheduleText
+            else if (c.schedule.trim().isNotEmpty)
+              c.schedule
+            else
+              enrollment?.program ?? 'برنامه ثبت نشده',
+          ].join('\n')),
+        ),
+        const SizedBox(height: 16),
         _buildCard(
           title: 'درباره درس',
           child: Text(

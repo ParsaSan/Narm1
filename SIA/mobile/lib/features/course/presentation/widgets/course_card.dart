@@ -14,7 +14,7 @@ class CourseCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
-      color: cs.surfaceContainer,
+      color: cs.surface,
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -42,44 +42,29 @@ class CourseCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (course.accessStatus == AccessStatus.passed) ...[
-                    const SizedBox(width: 8),
-                    _Badge(
-                      text: 'گذرانده',
-                      background: Colors.blue.shade100,
-                      foreground: Colors.blue.shade800,
-                    ),
-                  ] else if (course.accessStatus == AccessStatus.current) ...[
-                    const SizedBox(width: 8),
-                    _Badge(
-                      text: 'ثبت‌نام شده',
-                      background: Colors.green.shade100,
-                      foreground: Colors.green.shade800,
-                    ),
-                  ],
-                  const SizedBox(width: 8),
-                  _Badge(
-                    text: '${course.units} واحد • ${course.type}',
-                    background: Colors.white,
-                    foreground: const Color(0xFF1E3A8A),
-                  ),
+                  _Badge(text: course.accessStatus.label,
+                      background: cs.primaryContainer, foreground: cs.onPrimaryContainer),
                 ],
               ),
-              const SizedBox(height: 2),
-              Text(
+              Text('${course.type} • ${course.summary}'),
+              Text(course.program),
+              if (course.englishTitle.trim().isNotEmpty)
+                Text(
                 course.englishTitle,
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.start,
                 style: TextStyle(fontSize: 12, color: muted),
               ),
-              const SizedBox(height: 10),
-              Text(
+              if (course.description.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
                 course.description,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, height: 1.6, color: muted),
               ),
-              const SizedBox(height: 12),
+              ],
+              const SizedBox(height: 8),
               // ردیف آخر: استاد | کد درس
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -88,22 +73,23 @@ class CourseCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.person, size: 16, color: cs.primary),
+                        Icon(Icons.person, size: 16, color: cs.secondary),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            course.instructor,
+                            course.instructor.isEmpty ? 'استاد نامشخص' : course.instructor,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: cs.primary),
+                            style: TextStyle(fontSize: 12, color: cs.secondary),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Text(
+                  if (course.code.isNotEmpty) Flexible(child: Text(
                     'کد درس: ${course.code}',
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 11, color: muted),
-                  ),
+                  )),
                 ],
               ),
             ],

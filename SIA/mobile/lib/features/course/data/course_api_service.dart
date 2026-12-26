@@ -22,7 +22,7 @@ class CourseApiService {
           ? Uri.parse(baseUrl)
           : Uri.parse(baseUrl).replace(queryParameters: params);
 
-      final response = await authHttp.get(uri);
+      final response = await authHttp.get(uri).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final List<dynamic> body = json.decode(utf8.decode(response.bodyBytes));

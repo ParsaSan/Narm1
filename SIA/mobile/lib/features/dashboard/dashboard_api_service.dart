@@ -1,4 +1,6 @@
 import 'dart:convert';
+import '../../core/network/api_client.dart';
+import '../tasks/tasks.dart';
 import '../../core/config/api_config.dart';
 import '../../core/network/auth_http_client.dart';
 import 'dashboard_models.dart';
@@ -6,37 +8,32 @@ import 'dashboard_models.dart';
 class DashboardApiService {
   static String get baseUrl => '${ApiConfig.baseUrl}${ApiConfig.dashboardPath}';
 
-  // ۱. دریافت آمار اولیه سامانه
-  Future<DashboardStatsModel> fetchStats() async {
-    final response = await authHttp.get(Uri.parse('$baseUrl/stats'));
-    if (response.statusCode == 200) {
-      final data = json.decode(utf8.decode(response.bodyBytes));
-      return DashboardStatsModel.fromJson(data);
-    } else {
-      throw Exception('خطا در دریافت آمار از سرور');
-    }
+  DashboardApiService({ApiClient? api, TaskRepository? tasks})
+      : _api = api ?? ApiClient(), _tasks = tasks;
+
+  final ApiClient _api;
+  final TaskRepository? _tasks;
+
+  Future<DashboardStatsModel> fetchStats() async =>
+      DashboardStatsModel.fromJson(await _api.get('${ApiConfig.dashboardPath}/stats'));
+
+  Future<List<Task>> fetchUpcoming() async {
+    final rows = await (_tasks ?? ApiTasks(_api, () => true)).list(upcoming: true);
+    final now = DateTime.now();
+    return rows.where((t) => t.stage != Stage.done && (t.due?.isAfter(now) ?? false))
+        .toList()..sort((a, b) => a.due!.compareTo(b.due!));
   }
 
   // ۲. دریافت بنرها
   Future<List<BannerModel>> fetchBanners() async {
-    final response = await authHttp.get(Uri.parse('$baseUrl/banners'));
-    if (response.statusCode == 200) {
-      final List data = json.decode(utf8.decode(response.bodyBytes));
-      return data.map((item) => BannerModel.fromJson(item)).toList();
-    } else {
-      throw Exception('خطا در دریافت بنرها از سرور');
-    }
+    final data = await _api.getList('${ApiConfig.dashboardPath}/banners');
+    return data.map((item) => BannerModel.fromJson(item)).toList();
   }
 
   // ۳. دریافت ۳ درس اخیراً بازدیدشده
   Future<List<RecentCourseModel>> fetchRecentCourses() async {
-    final response = await authHttp.get(Uri.parse('$baseUrl/recent-courses'));
-    if (response.statusCode == 200) {
-      final List data = json.decode(utf8.decode(response.bodyBytes));
-      return data.map((item) => RecentCourseModel.fromJson(item)).toList();
-    } else {
-      throw Exception('خطا در دریافت دروس اخیر از سرور');
-    }
+    final data = await _api.getList('${ApiConfig.dashboardPath}/recent-courses');
+    return data.map((item) => RecentCourseModel.fromJson(item)).toList();
   }
 
   // ۴. ارسال کلیک و بازدید درس به سرور
