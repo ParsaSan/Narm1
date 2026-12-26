@@ -13,12 +13,15 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.SocketTimeoutException;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServiceUnavailable;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class LmsTaskSyncTest {
@@ -48,6 +51,45 @@ class LmsTaskSyncTest {
         Task task = Task.builder().source(TaskSource.LMS).externalId(id).status(status).build();
         when(tasks.findByUserAndSourceAndExternalId(user, TaskSource.LMS, id)).thenReturn(Optional.of(task));
         return task;
+    }
+
+    @Test
+    void submissionOutageDoesNotBlockLaterQuizOrResetManualProgress() {
+        calendar();
+        server.expect(content().string(containsString("assignid=41")))
+                .andRespond(withServiceUnavailable());
+        respond("quizid=42", """
+                {"attempts":[{"state":"finished","preview":0}]}
+                """);
+        Task assignment = existing("1", TaskStatus.DOING);
+        Task quiz = existing("2", TaskStatus.TODO);
+
+        assertEquals(2, service.syncUserTasks(user, "fake"));
+        verify(tasks).save(assignment);
+        verify(tasks).save(quiz);
+        assertEquals(TaskStatus.DOING, assignment.getStatus());
+        assertEquals(TaskStatus.DONE, quiz.getStatus());
+        server.verify();
+    }
+
+    @Test
+    void timeoutsPreserveBothManualStatusesAndStillSaveCalendarUpdates() {
+        calendar();
+        for (String parameter : new String[]{"assignid=41", "quizid=42"}) {
+            server.expect(content().string(containsString(parameter)))
+                    .andRespond(withException(new SocketTimeoutException()));
+        }
+        Task assignment = existing("1", TaskStatus.DONE);
+        Task quiz = existing("2", TaskStatus.DOING);
+
+        assertEquals(2, service.syncUserTasks(user, "fake"));
+        verify(tasks).save(assignment);
+        verify(tasks).save(quiz);
+        assertNotNull(assignment.getDueDate());
+        assertNotNull(quiz.getDueDate());
+        assertEquals(TaskStatus.DONE, assignment.getStatus());
+        assertEquals(TaskStatus.DOING, quiz.getStatus());
+        server.verify();
     }
 
     @Test
