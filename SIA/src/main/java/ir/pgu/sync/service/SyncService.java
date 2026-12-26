@@ -36,7 +36,7 @@ public class SyncService {
      * (به‌صورت مستقل و بدون ذخیره رمز در دیتابیس)
      */
     public void triggerBackgroundSync(User user, String temporaryPassword) {
-        log.info("Triggered background sync for user: {}", user.getStudentNumber());
+        log.info("Triggered background sync");
 
         CompletableFuture.runAsync(() -> syncLmsInternal(user));
 
@@ -80,9 +80,9 @@ public class SyncService {
             status.setLmsMessage("همگام‌سازی تکالیف با موفقیت انجام شد.");
             status.setLastLmsSync(LocalDateTime.now());
         } catch (Exception e) {
-            log.error("LMS sync failed for user {}: {}", user.getStudentNumber(), e.getMessage());
+            log.error("LMS sync failed");
             status.setLmsStatus(SyncState.FAILED);
-            status.setLmsMessage("به‌روزرسانی LMS انجام نشد: " + e.getMessage());
+            status.setLmsMessage("به‌روزرسانی LMS انجام نشد.");
         }
     }
 

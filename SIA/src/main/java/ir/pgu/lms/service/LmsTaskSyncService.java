@@ -36,11 +36,10 @@ public class LmsTaskSyncService {
      */
     @Transactional
     public int syncUserTasks(User user, String rawLmsToken) {
-        log.info("Starting LMS task synchronization for user: {}", user.getStudentNumber());
 
         List<LmsEventDto> events = lmsClient.fetchEvents(rawLmsToken);
         if (events == null || events.isEmpty()) {
-            log.info("No LMS events found for user: {}", user.getStudentNumber());
+            log.info("No LMS events found");
             return 0;
         }
 
@@ -86,7 +85,7 @@ public class LmsTaskSyncService {
             syncedCount++;
         }
 
-        log.info("Successfully synced {} LMS tasks for user: {}", syncedCount, user.getStudentNumber());
+        log.info("Synced {} LMS tasks", syncedCount);
         return syncedCount;
     }
 
@@ -101,7 +100,7 @@ public class LmsTaskSyncService {
                     .findFirst()
                     .orElse(null);
         } catch (Exception e) {
-            log.warn("Could not match LMS course with DB courses: {}", e.getMessage());
+            log.warn("Could not match LMS course");
             return null;
         }
     }

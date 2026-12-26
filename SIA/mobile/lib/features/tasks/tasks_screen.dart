@@ -117,13 +117,16 @@ class _BoardState extends State<_Board> {
       );
 
   Widget card(Task task, DateTime now) {
-    final (label, color) = task.stage == Stage.done
-        ? ('انجام‌شده', const Color(0xff13745d))
-        : task.overdue(now)
-            ? ('عقب‌افتاده', const Color(0xffa02e46))
-            : task.near(now)
-                ? ('نزدیک', const Color(0xffa35055))
-                : ('در انتظار', AppColors.tagBg);
+    final (label, color) = task.overdue(now)
+        ? ('عقب‌افتاده', const Color(0xffa02e46))
+        : task.near(now)
+            ? ('نزدیک', const Color(0xffa35055))
+            : ('در انتظار', AppColors.tagBg);
+    final progressColor = switch (task.stage) {
+      Stage.todo => AppColors.primaryDeep,
+      Stage.doing => AppColors.primary,
+      Stage.done => const Color(0xff13745d),
+    };
     final notes = readableDescription(task.description);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -172,6 +175,10 @@ class _BoardState extends State<_Board> {
                   ])),
               const SizedBox(width: 8),
               Column(children: [
+                if (task.stage != Stage.done && task.due != null) ...[
+                  pill(label, color),
+                  const SizedBox(height: 8),
+                ],
                 PopupMenuButton<Stage>(
                   enabled: !busy,
                   tooltip: 'تغییر وضعیت • ${task.stage.label}',
@@ -181,7 +188,7 @@ class _BoardState extends State<_Board> {
                     for (final s in Stage.values)
                       PopupMenuItem(value: s, child: Text(s.label))
                   ],
-                  child: pill(label, color),
+                  child: pill(task.stage.label, progressColor),
                 ),
                 if (task.lms) ...[
                   const SizedBox(height: 8),
