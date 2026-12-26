@@ -67,7 +67,7 @@ class _BoardState extends State<_Board> {
       if (!active) return;
       items = result..sort((a, b) => (a.due ?? DateTime(9999))
           .compareTo(b.due ?? DateTime(9999)));
-      if (sync) {
+      if (sync && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(demo ? 'همگام‌سازی شبیه‌سازی شد' : 'تکالیف به‌روز شدند')));
       }
@@ -214,7 +214,8 @@ class _EditorState extends State<_Editor> {
           if (!form.currentState!.validate()) return;
           Navigator.pop(context, Task(old?.id ?? 0, title.trim(), due,
               description: notes.trim(), stage: old?.stage ?? Stage.todo,
-              type: old?.type ?? 'PERSONAL', course: old?.course));
+              type: old?.type ?? 'PERSONAL', course: old?.course,
+              courseId: old?.courseId));
         }, child: const Text('ذخیره')),
       ],
     );
