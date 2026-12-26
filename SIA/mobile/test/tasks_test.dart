@@ -39,7 +39,12 @@ void main() {
       expect(find.text('از LMS'), findsNothing);
       expect(find.text('مرور یادداشت‌ها'), findsOneWidget);
       await tap('همه');
-      await tap('عقب‌افتاده');
+      await tap(Stage.todo.label);
+      await tap(Stage.doing.label);
+      expect(find.text(Stage.doing.label), findsOneWidget);
+      expect(find.text('عقب‌افتاده'), findsOneWidget);
+      expect(find.text('از LMS'), findsOneWidget);
+      await tap(Stage.doing.label);
       await tester.tap(find.text('انجام‌شده').last);
       await tester.pumpAndSettle();
       expect(find.text('عقب‌افتاده'), findsNothing);

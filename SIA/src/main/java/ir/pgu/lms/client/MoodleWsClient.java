@@ -1,7 +1,6 @@
 package ir.pgu.lms.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import ir.pgu.config.LmsProperties;
 import ir.pgu.lms.dto.LmsEventDto;
 import ir.pgu.lms.dto.LmsProfileDto;
@@ -10,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -17,6 +17,7 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.SocketTimeoutException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -50,7 +51,30 @@ public class MoodleWsClient implements LmsClient {
         return new RestTemplate(factory);
     }
 
-    private record Activity(String function, long instance) {}
+    private record Activity(String function, long cmid) {}
+
+    private static final String MODULE = "core_course_get_course_module";
+
+    // One instance per fetch. Keep all request payloads and identifiers out of logs.
+    private static final class Diagnostics {
+        long deadline;
+        int resolved, submissionResponses, quizResponses, timeouts, skipped, errors;
+        boolean discovered;
+
+        String availability(Set<String> functions, String name) {
+            if (!discovered) return "unknown";
+            return functions.contains(name) ? "advertised" : "missing";
+        }
+
+        void report(Set<String> functions, int events, long withId, long confirmed) {
+            log.info("LMS sync events={} eventsWithModuleId={} moduleApi={} submissionApi={} quizApi={} "
+                            + "resolvedActivities={} submissionResponses={} quizResponses={} confirmedEvents={} "
+                            + "timeouts={} skippedAfterDeadline={} errors={}",
+                    events, withId, availability(functions, MODULE), availability(functions, ASSIGN),
+                    availability(functions, QUIZ), resolved, submissionResponses, quizResponses,
+                    confirmed, timeouts, skipped, errors);
+        }
+    }
 
     @Override
     public String authenticate(String username, String password) {
@@ -71,17 +95,17 @@ public class MoodleWsClient implements LmsClient {
             TokenResponse resBody = response.getBody();
 
             if (resBody == null || resBody.getToken() == null) {
-                log.warn("LMS Auth failed for student {}: {}", username, resBody != null ? resBody.getError() : "empty");
+                log.warn("LMS authentication failed");
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "نام کاربری یا رمز عبور دانشگاه نادرست است.");
             }
             return resBody.getToken();
         } catch (HttpStatusCodeException e) {
-            log.error("LMS HTTP error: {}", e.getMessage());
+            log.error("LMS HTTP error");
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "سامانه LMS دانشگاه در دسترس نیست.");
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Unexpected error in LMS auth: {}", e.getMessage());
+            log.error("Unexpected error in LMS auth");
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "خطا در برقراری ارتباط با سامانه LMS.");
         }
     }
@@ -116,7 +140,7 @@ public class MoodleWsClient implements LmsClient {
                 email = users[0].getEmail();
             }
         } catch (Exception e) {
-            log.warn("Could not retrieve email from moodle: {}", e.getMessage());
+            log.warn("Could not retrieve email from moodle");
         }
 
         return LmsProfileDto.builder()
@@ -140,16 +164,27 @@ public class MoodleWsClient implements LmsClient {
         params.add("moodlewsrestformat", "json");
         params.add("timesortfrom", String.valueOf(timesortFrom));
 
-        ActionEventsResponse res = callMoodleApi(serverUrl, params, ActionEventsResponse.class);
+        Diagnostics stats = new Diagnostics();
+        ActionEventsResponse res;
+        try {
+            res = callMoodleApi(serverUrl, params, ActionEventsResponse.class);
+        } catch (RuntimeException ex) {
+            stats.errors++;
+            stats.report(Set.of(), 0, 0, 0);
+            throw ex;
+        }
         if (res == null || res.getEvents() == null) {
+            stats.errors++;
+            stats.report(Set.of(), 0, 0, 0);
             return Collections.emptyList();
         }
 
         // Scope both the budget and cached answers to this user's calendar fetch.
-        long deadline = System.nanoTime() + STATUS_BUDGET;
+        stats.deadline = System.nanoTime() + STATUS_BUDGET;
         var answers = new HashMap<Activity, Boolean>();
-        Set<String> functions = res.getEvents().stream().anyMatch(e -> functionFor(e) != null)
-                ? availableFunctions(serverUrl, token, deadline) : Set.of();
+        long withId = res.getEvents().stream().filter(e -> functionFor(e) != null).count();
+        Set<String> functions = withId > 0
+                ? availableFunctions(serverUrl, token, stats) : Set.of();
         List<LmsEventDto> result = new ArrayList<>();
         for (EventItem item : res.getEvents()) {
             LocalDateTime dueDate = null;
@@ -159,9 +194,9 @@ public class MoodleWsClient implements LmsClient {
             }
 
             String function = functionFor(item);
-            boolean completed = function != null && functions.contains(function)
+            boolean completed = function != null && functions.contains(function) && functions.contains(MODULE)
                     && answers.computeIfAbsent(new Activity(function, item.getInstance()),
-                            activity -> confirmed(serverUrl, token, activity, deadline));
+                            activity -> confirmed(serverUrl, token, activity, stats));
 
             result.add(LmsEventDto.builder()
                     .externalId(item.getId())
@@ -174,6 +209,8 @@ public class MoodleWsClient implements LmsClient {
                     .courseShortName(item.getCourse() != null ? item.getCourse().getShortname() : null)
                     .build());
         }
+        stats.report(functions, result.size(), withId,
+                result.stream().filter(LmsEventDto::isCompletionConfirmed).count());
         return result;
     }
 
@@ -195,50 +232,76 @@ public class MoodleWsClient implements LmsClient {
         return params;
     }
 
-    private Set<String> availableFunctions(String url, String token, long deadline) {
+    private Set<String> availableFunctions(String url, String token, Diagnostics stats) {
         Set<String> names = new HashSet<>();
-        JsonNode info = optionalResponse(url, parameters(token, "core_webservice_get_site_info"), deadline);
-        if (info != null) {
+        JsonNode info = optionalResponse(url, parameters(token, "core_webservice_get_site_info"), stats);
+        if (info != null && info.path("functions").isArray()) {
+            stats.discovered = true;
             for (JsonNode function : info.path("functions")) names.add(function.path("name").asText());
         }
         return names;
     }
 
-    private JsonNode optionalResponse(String url, MultiValueMap<String, String> params, long deadline) {
-        if (deadline - System.nanoTime() <= 0 || Thread.currentThread().isInterrupted()) return null;
+    private JsonNode optionalResponse(String url, MultiValueMap<String, String> params, Diagnostics stats) {
+        if (Thread.currentThread().isInterrupted()) return null;
+        if (stats.deadline - System.nanoTime() <= 0) {
+            stats.skipped++;
+            return null;
+        }
 
         // A trickling response can keep resetting the socket read timeout.
         // Bound the caller's wait independently, including DNS and deserialization.
         var request = new FutureTask<>(() -> statusClient.postForObject(url, params, JsonNode.class));
         Thread.startVirtualThread(request);
         try {
-            JsonNode response = request.get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS);
-            return response == null || response.has("exception") || response.has("errorcode") ? null : response;
+            JsonNode response = request.get(stats.deadline - System.nanoTime(), TimeUnit.NANOSECONDS);
+            if (response == null || response.has("exception") || response.has("errorcode")) {
+                stats.errors++;
+                return null;
+            }
+            return response;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
         } catch (TimeoutException ex) {
-            log.warn("LMS completion check budget exhausted");
+            stats.timeouts++;
         } catch (ExecutionException ex) {
             if (ex.getCause() instanceof Error error) throw error;
-            log.warn("LMS completion check unavailable for {}", params.getFirst("wsfunction"));
+            Throwable cause = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(ex);
+            if (cause instanceof SocketTimeoutException) stats.timeouts++;
+            else stats.errors++;
         } finally {
             request.cancel(true);
         }
         return null;
     }
 
-    private boolean confirmed(String url, String token, Activity activity, long deadline) {
+    private boolean confirmed(String url, String token, Activity activity, Diagnostics stats) {
         String function = activity.function();
+        // Calendar event.instance is course_modules.id. Status APIs need course_modules.instance.
+        var lookup = parameters(token, MODULE);
+        lookup.add("cmid", Long.toString(activity.cmid()));
+        JsonNode module = optionalResponse(url, lookup, stats);
+        if (module == null) return false;
+        JsonNode cm = module.path("cm");
+        long instance = cm.path("instance").asLong();
+        String expected = ASSIGN.equals(function) ? "assign" : "quiz";
+        if (cm.path("id").asLong() != activity.cmid() || !expected.equals(cm.path("modname").asText())
+                || instance <= 0) {
+            stats.errors++;
+            return false;
+        }
+        stats.resolved++;
         var params = parameters(token, function);
-        // Moodle expects the activity instance, not the calendar event or course module ID.
-        params.add(ASSIGN.equals(function) ? "assignid" : "quizid", Long.toString(activity.instance()));
-        JsonNode response = optionalResponse(url, params, deadline);
+        params.add(ASSIGN.equals(function) ? "assignid" : "quizid", Long.toString(instance));
+        JsonNode response = optionalResponse(url, params, stats);
         if (response == null) return false;
         if (ASSIGN.equals(function)) {
+            stats.submissionResponses++;
             JsonNode last = response.path("lastattempt");
             JsonNode submission = last.path(last.path("teamsubmission").isObject() ? "teamsubmission" : "submission");
             return "submitted".equals(submission.path("status").asText());
         }
+        stats.quizResponses++;
         for (JsonNode attempt : response.path("attempts")) {
             if ("finished".equals(attempt.path("state").asText()) && !attempt.path("preview").asBoolean()) {
                 return true;
@@ -256,7 +319,7 @@ public class MoodleWsClient implements LmsClient {
             ResponseEntity<T> response = restTemplate.postForEntity(url, request, responseType);
             return response.getBody();
         } catch (HttpStatusCodeException e) {
-            log.error("LMS service HTTP error: {}", e.getMessage());
+            log.error("LMS service HTTP error");
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "سامانه LMS دانشگاه در دسترس نیست.");
         }
     }
