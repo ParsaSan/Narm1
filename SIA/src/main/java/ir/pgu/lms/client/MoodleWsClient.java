@@ -53,6 +53,9 @@ public class MoodleWsClient implements LmsClient {
 
     private record Activity(String function, long cmid) {}
 
+    private record Instance(String function, long id) {}
+
+    private static final String CALENDAR = "core_calendar_get_calendar_events";
     private static final String MODULE = "core_course_get_course_module";
 
     // One instance per fetch. Keep all request payloads and identifiers out of logs.
@@ -60,6 +63,8 @@ public class MoodleWsClient implements LmsClient {
         long deadline;
         int resolved, submissionResponses, quizResponses, timeouts, skipped, errors;
         boolean discovered;
+        int missing, matched, recovered;
+        final HashMap<Instance, Boolean> confirmations = new HashMap<>();
 
         String availability(Set<String> functions, String name) {
             if (!discovered) return "unknown";
@@ -69,10 +74,12 @@ public class MoodleWsClient implements LmsClient {
         void report(Set<String> functions, int events, long withId, long confirmed) {
             log.info("LMS sync events={} eventsWithModuleId={} moduleApi={} submissionApi={} quizApi={} "
                             + "resolvedActivities={} submissionResponses={} quizResponses={} confirmedEvents={} "
-                            + "timeouts={} skippedAfterDeadline={} errors={}",
+                            + "timeouts={} skippedAfterDeadline={} errors={} "
+                            + "calendarApi={} missingEvents={} matchedMissing={} confirmedMissing={}",
                     events, withId, availability(functions, MODULE), availability(functions, ASSIGN),
                     availability(functions, QUIZ), resolved, submissionResponses, quizResponses,
-                    confirmed, timeouts, skipped, errors);
+                    confirmed, timeouts, skipped, errors,
+                    availability(functions, CALENDAR), missing, matched, recovered);
         }
     }
 
@@ -154,6 +161,11 @@ public class MoodleWsClient implements LmsClient {
 
     @Override
     public List<LmsEventDto> fetchEvents(String token) {
+        return fetchForSync(token, Set.of()).events();
+    }
+
+    @Override
+    public SyncResult fetchForSync(String token, Set<Long> pendingEventIds) {
         String serverUrl = lmsProperties.getBaseUrl().replaceAll("/+$", "") + "/webservice/rest/server.php";
         // ارسال داینامیک تایم‌استمپ از ۷ روز گذشته به بعد
         long timesortFrom = Instant.now().getEpochSecond() - (7 * 86400);
@@ -176,14 +188,17 @@ public class MoodleWsClient implements LmsClient {
         if (res == null || res.getEvents() == null) {
             stats.errors++;
             stats.report(Set.of(), 0, 0, 0);
-            return Collections.emptyList();
+            return new SyncResult(List.of(), Set.of());
         }
 
         // Scope both the budget and cached answers to this user's calendar fetch.
         stats.deadline = System.nanoTime() + STATUS_BUDGET;
         var answers = new HashMap<Activity, Boolean>();
         long withId = res.getEvents().stream().filter(e -> functionFor(e) != null).count();
-        Set<String> functions = withId > 0
+        var missing = new HashSet<>(pendingEventIds);
+        for (EventItem item : res.getEvents()) missing.remove(item.getId());
+        stats.missing = missing.size();
+        Set<String> functions = withId > 0 || !missing.isEmpty()
                 ? availableFunctions(serverUrl, token, stats) : Set.of();
         List<LmsEventDto> result = new ArrayList<>();
         for (EventItem item : res.getEvents()) {
@@ -209,9 +224,54 @@ public class MoodleWsClient implements LmsClient {
                     .courseShortName(item.getCourse() != null ? item.getCourse().getShortname() : null)
                     .build());
         }
+        var recovered = checkMissing(serverUrl, token, missing, functions, stats);
+        stats.recovered = recovered.size();
         stats.report(functions, result.size(), withId,
                 result.stream().filter(LmsEventDto::isCompletionConfirmed).count());
-        return result;
+        return new SyncResult(result, recovered);
+    }
+
+    private Set<Long> checkMissing(String url, String token, Set<Long> missing,
+                                   Set<String> functions, Diagnostics stats) {
+        if (missing.isEmpty() || !functions.contains(CALENDAR)
+                || !(functions.contains(ASSIGN) || functions.contains(QUIZ))) return Set.of();
+
+        var confirmed = new HashSet<Long>();
+        var ids = new ArrayList<>(missing);
+        // Rotate candidates so a slow service doesn't always starve the same older tasks.
+        Collections.shuffle(ids);
+        final int batchSize = 50;
+        for (int start = 0; start < ids.size(); start += batchSize) {
+            if (stats.deadline - System.nanoTime() <= 0 || Thread.currentThread().isInterrupted()) {
+                stats.skipped += ids.size() - start;
+                break;
+            }
+            var batch = ids.subList(start, Math.min(start + batchSize, ids.size()));
+            var params = parameters(token, CALENDAR);
+            params.add("options[userevents]", "0");
+            params.add("options[siteevents]", "0");
+            for (int i = 0; i < batch.size(); i++) {
+                params.add("events[eventids][" + i + "]", batch.get(i).toString());
+            }
+            JsonNode response = optionalResponse(url, params, stats);
+            if (response == null || !response.path("events").isArray()) continue;
+            for (JsonNode event : response.path("events")) {
+                long id = event.path("id").asLong();
+                // The legacy calendar API returns the actual activity instance, unlike the action feed.
+                long instance = event.path("instance").asLong();
+                String function = switch (event.path("modulename").asText()) {
+                    case "assign" -> ASSIGN;
+                    case "quiz" -> QUIZ;
+                    default -> null;
+                };
+                if (!batch.contains(id) || instance <= 0 || function == null) continue;
+                stats.matched++;
+                if (functions.contains(function) && checkInstance(url, token, function, instance, stats)) {
+                    confirmed.add(id);
+                }
+            }
+        }
+        return confirmed;
     }
 
     private static final String ASSIGN = "mod_assign_get_submission_status";
@@ -291,6 +351,15 @@ public class MoodleWsClient implements LmsClient {
             return false;
         }
         stats.resolved++;
+        return checkInstance(url, token, function, instance, stats);
+    }
+
+    private boolean checkInstance(String url, String token, String function, long instance, Diagnostics stats) {
+        return stats.confirmations.computeIfAbsent(new Instance(function, instance),
+                key -> fetchConfirmation(url, token, key.function(), key.id(), stats));
+    }
+
+    private boolean fetchConfirmation(String url, String token, String function, long instance, Diagnostics stats) {
         var params = parameters(token, function);
         params.add(ASSIGN.equals(function) ? "assignid" : "quizid", Long.toString(instance));
         JsonNode response = optionalResponse(url, params, stats);

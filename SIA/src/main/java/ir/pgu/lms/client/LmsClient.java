@@ -4,6 +4,7 @@ import ir.pgu.lms.dto.LmsEventDto;
 import ir.pgu.lms.dto.LmsProfileDto;
 
 import java.util.List;
+import java.util.Set;
 
 public interface LmsClient {
     /**
@@ -20,4 +21,10 @@ public interface LmsClient {
      * دریافت تکالیف و رویدادهای تقویم به همراه مشخصات درس
      */
     List<LmsEventDto> fetchEvents(String token);
+
+    record SyncResult(List<LmsEventDto> events, Set<Long> confirmedMissingIds) {}
+
+    default SyncResult fetchForSync(String token, Set<Long> pendingEventIds) {
+        return new SyncResult(fetchEvents(token), Set.of());
+    }
 }

@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.HashMap;
 import java.util.Optional;
 
 
@@ -37,14 +37,29 @@ public class LmsTaskSyncService {
     @Transactional
     public int syncUserTasks(User user, String rawLmsToken) {
 
-        List<LmsEventDto> events = lmsClient.fetchEvents(rawLmsToken);
-        if (events == null || events.isEmpty()) {
-            log.info("No LMS events found");
-            return 0;
+        var pending = new HashMap<Long, Task>();
+        for (Task task : taskRepository.findByUserAndSourceAndStatusNot(user, TaskSource.LMS, TaskStatus.DONE)) {
+            String id = task.getExternalId();
+            if (id == null) continue;
+            try {
+                long eventId = Long.parseLong(id);
+                if (eventId > 0 && id.equals(Long.toString(eventId))) pending.put(eventId, task);
+            } catch (NumberFormatException ignored) {
+                // Legacy records without a Moodle event ID cannot be matched safely.
+            }
         }
 
+        var sync = lmsClient.fetchForSync(rawLmsToken, pending.keySet());
         int syncedCount = 0;
-        for (LmsEventDto event : events) {
+        // A historical lookup provides evidence of completion only, never replacement metadata.
+        for (Long id : sync.confirmedMissingIds()) {
+            Task task = pending.get(id);
+            if (task == null) continue;
+            task.setStatus(TaskStatus.DONE);
+            taskRepository.save(task);
+            syncedCount++;
+        }
+        for (LmsEventDto event : sync.events()) {
             if (event.getExternalId() == null) continue;
 
             String externalId = String.valueOf(event.getExternalId());
