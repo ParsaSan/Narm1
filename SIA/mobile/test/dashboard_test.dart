@@ -1,4 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/features/course/presentation/course_detail_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +28,73 @@ class FakeDashboard extends DashboardApiService {
 }
 
 void main() {
+  testWidgets('performance opens vertical bars scaled to API grades', (tester) async {
+    final api = FakeDashboard();
+    api.stats.complete(DashboardStatsModel.fromJson({
+      'cumulativeGpa': 16.25,
+      'pastTermGpas': [10, null, 18],
+    }));
+    api.upcoming.complete([]);
+    await tester.pumpWidget(MaterialApp(home: DashboardScreen(service: api)));
+    await tester.pumpAndSettle();
+    expect(find.text('16.25'), findsOneWidget);
+    expect(find.text('18.00'), findsNothing);
+    await tester.tap(find.text('عملکرد تحصیلی'));
+    await tester.pumpAndSettle();
+    expect(find.text('10.00'), findsOneWidget);
+    expect(find.text('18.00'), findsOneWidget);
+    final bars = find.descendant(of: find.byType(AlertDialog), matching:
+      find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration &&
+        (w.decoration as BoxDecoration).gradient != null));
+    expect(bars, findsNWidgets(2));
+    expect(tester.getSize(bars.first), const Size(24, 55));
+    expect(tester.getSize(bars.last), const Size(24, 99));
+    expect(tester.getBottomLeft(bars.first).dy, tester.getBottomLeft(bars.last).dy);
+  });
+
+  testWidgets('course id survives navigation and late visit refreshes history', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final visit = Completer<void>();
+    final posts = <http.Request>[];
+    final client = MockClient((request) async {
+      final path = request.url.path;
+      if (request.method == 'POST') {
+        posts.add(request);
+        await visit.future;
+        return http.Response('{}', 200);
+      }
+      if (path.endsWith('/recent-courses')) {
+        return http.Response(jsonEncode([{
+          'id': 42, 'courseId': 7, 'instructor': 'Ali',
+          'title': visit.isCompleted ? 'Updated' : 'Math',
+        }]), 200);
+      }
+      return http.Response(path.endsWith('/stats') ? '{}' : '[]', 200);
+    });
+    final api = DashboardApiService(api: ApiClient(client: client));
+    await tester.pumpWidget(MaterialApp(home: DashboardScreen(service: api)));
+    await tester.pumpAndSettle();
+    expect(find.text('همه دروس'), findsOneWidget);
+    await tester.ensureVisible(find.text('Math'));
+    await tester.tap(find.text('Math'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final detail = find.byType(CourseDetailScreen);
+    expect(tester.widget<CourseDetailScreen>(detail).courseId, 7);
+    expect(posts.single.url.path, '/api/dashboard/recent-courses/visit');
+    expect(jsonDecode(posts.single.body), {
+      'courseId': 7, 'title': 'Math', 'instructor': 'Ali',
+    });
+    Navigator.pop(tester.element(detail));
+    await tester.pumpAndSettle();
+    expect(find.text('Math'), findsOneWidget);
+    visit.complete();
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text('Updated'), findsOneWidget);
+  });
+
+
   test('legacy values preserve positions without guessing cumulative GPA', () {
     final stats = DashboardStatsModel.fromJson({
       'pastTermGpas': [null, 16.4, -1, 22],

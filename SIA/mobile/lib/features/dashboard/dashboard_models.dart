@@ -90,7 +90,7 @@ class RecentCourseModel {
 
   factory RecentCourseModel.fromJson(Map<String, dynamic> json) {
     return RecentCourseModel(
-      id: json['id'] ?? 0,
+      id: json['courseId'] as int,
       title: json['title'] ?? '',
       instructor: json['instructor'] ?? '',
     );

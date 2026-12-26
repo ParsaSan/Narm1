@@ -1,5 +1,6 @@
 package ir.pgu.dashboard.controller;
 
+import ir.pgu.dashboard.dto.RecentCourseResponse;
 import ir.pgu.dashboard.model.Banner;
 import ir.pgu.dashboard.model.DashboardStats;
 import ir.pgu.dashboard.model.RecentCourse;
@@ -35,22 +36,25 @@ public class DashboardController {
     }
 
     @GetMapping("/recent-courses")
-    public List<RecentCourse> getRecentCourses(
+    public List<RecentCourseResponse> getRecentCourses(
             @AuthenticationPrincipal User currentUser
     ) {
-        return dashboardService.getRecentCourses(currentUser);
+        return dashboardService.getRecentCourses(currentUser).stream()
+                .map(RecentCourseResponse::from)
+                .toList();
     }
 
     @PostMapping("/recent-courses/visit")
-    public RecentCourse visitCourse(
+    public RecentCourseResponse visitCourse(
             @RequestBody RecentCourse course,
             @AuthenticationPrincipal User currentUser
     ) {
-        return dashboardService.recordCourseVisit(
+        RecentCourse visit = dashboardService.recordCourseVisit(
                 currentUser,
                 course.getCourseId(),
                 course.getTitle(),
                 course.getInstructor()
         );
+        return RecentCourseResponse.from(visit);
     }
 }

@@ -5,7 +5,6 @@ import 'widgets/course_card.dart';
 import 'erp_button.dart';
 import '../../auth/state/auth_controller.dart';
 import 'course_detail_screen.dart';
-import '../../dashboard/dashboard_api_service.dart';
 import '../../review/presentation/instructor_list_screen.dart';
 
 class CourseListScreen extends StatefulWidget {
@@ -223,11 +222,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                                     child: const Text('بستن'))]));
                                               return;
                                             }
-                                            DashboardApiService().recordVisit(
-                                              course.id,
-                                              course.title,
-                                              course.instructor,
-                                            );
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(

@@ -1,12 +1,11 @@
-import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import '../../core/network/api_client.dart';
 import '../tasks/tasks.dart';
 import '../../core/config/api_config.dart';
-import '../../core/network/auth_http_client.dart';
 import 'dashboard_models.dart';
 
 class DashboardApiService {
-  static String get baseUrl => '${ApiConfig.baseUrl}${ApiConfig.dashboardPath}';
+  static final visits = ValueNotifier<int>(0);
 
   DashboardApiService({ApiClient? api, TaskRepository? tasks})
       : _api = api ?? ApiClient(), _tasks = tasks;
@@ -38,16 +37,11 @@ class DashboardApiService {
 
   // ۴. ارسال کلیک و بازدید درس به سرور
   Future<void> recordVisit(int courseId, String title, String instructor) async {
-    try {
-      await authHttp.post(
-        Uri.parse('$baseUrl/recent-courses/visit'),
-        headers: {'Content-Type': 'application/json; charset=UTF-8'},
-        body: json.encode({
-          'id': courseId,
-          'title': title,
-          'instructor': instructor,
-        }),
-      );
-    } catch (_) {}
+    await _api.post('${ApiConfig.dashboardPath}/recent-courses/visit', {
+      'courseId': courseId,
+      'title': title,
+      'instructor': instructor,
+    });
+    visits.value++;
   }
 }
