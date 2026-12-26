@@ -1,5 +1,9 @@
 package ir.pgu.lms.client;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.HashSet;
+import java.util.Set;
+import org.springframework.web.client.RestClientException;
 import ir.pgu.config.LmsProperties;
 import ir.pgu.lms.dto.LmsEventDto;
 import ir.pgu.lms.dto.LmsProfileDto;
@@ -124,6 +128,8 @@ public class MoodleWsClient implements LmsClient {
             return Collections.emptyList();
         }
 
+        Set<String> functions = res.getEvents().stream().anyMatch(e -> functionFor(e) != null)
+                ? availableFunctions(serverUrl, token) : Set.of();
         List<LmsEventDto> result = new ArrayList<>();
         for (EventItem item : res.getEvents()) {
             LocalDateTime dueDate = null;
@@ -134,6 +140,7 @@ public class MoodleWsClient implements LmsClient {
 
             result.add(LmsEventDto.builder()
                     .externalId(item.getId())
+                    .completionConfirmed(confirmed(serverUrl, token, item, functions))
                     .title(item.getName())
                     .description(item.getDescription())
                     .dueDate(dueDate)
@@ -143,6 +150,64 @@ public class MoodleWsClient implements LmsClient {
                     .build());
         }
         return result;
+    }
+
+    private static final String ASSIGN = "mod_assign_get_submission_status";
+    private static final String QUIZ = "mod_quiz_get_user_attempts";
+
+    private String functionFor(EventItem event) {
+        if (event.getInstance() == null || event.getInstance() <= 0) return null;
+        if ("assign".equals(event.getModulename())) return ASSIGN;
+        if ("quiz".equals(event.getModulename())) return QUIZ;
+        return null;
+    }
+
+    private MultiValueMap<String, String> parameters(String token, String function) {
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+        params.add("wstoken", token);
+        params.add("wsfunction", function);
+        params.add("moodlewsrestformat", "json");
+        return params;
+    }
+
+    private Set<String> availableFunctions(String url, String token) {
+        Set<String> names = new HashSet<>();
+        JsonNode info = optionalResponse(url, parameters(token, "core_webservice_get_site_info"));
+        if (info != null) {
+            for (JsonNode function : info.path("functions")) names.add(function.path("name").asText());
+        }
+        return names;
+    }
+
+    private JsonNode optionalResponse(String url, MultiValueMap<String, String> params) {
+        try {
+            JsonNode response = callMoodleApi(url, params, JsonNode.class);
+            return response == null || response.has("exception") || response.has("errorcode") ? null : response;
+        } catch (RestClientException | ResponseStatusException ex) {
+            log.warn("LMS completion check unavailable for {}", params.getFirst("wsfunction"));
+            return null;
+        }
+    }
+
+    private boolean confirmed(String url, String token, EventItem event, Set<String> functions) {
+        String function = functionFor(event);
+        if (function == null || !functions.contains(function)) return false;
+        var params = parameters(token, function);
+        // Moodle expects the activity instance, not the calendar event or course module ID.
+        params.add(ASSIGN.equals(function) ? "assignid" : "quizid", event.getInstance().toString());
+        JsonNode response = optionalResponse(url, params);
+        if (response == null) return false;
+        if (ASSIGN.equals(function)) {
+            JsonNode last = response.path("lastattempt");
+            JsonNode submission = last.path(last.path("teamsubmission").isObject() ? "teamsubmission" : "submission");
+            return "submitted".equals(submission.path("status").asText());
+        }
+        for (JsonNode attempt : response.path("attempts")) {
+            if ("finished".equals(attempt.path("state").asText()) && !attempt.path("preview").asBoolean()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private <T> T callMoodleApi(String url, MultiValueMap<String, String> body, Class<T> responseType) {

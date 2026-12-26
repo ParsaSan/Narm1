@@ -5,6 +5,54 @@ import 'package:mobile/features/tasks/tasks.dart';
 import 'package:mobile/features/tasks/tasks_screen.dart';
 
 void main() {
+  test('plain description preserves paragraphs and ignores active content', () {
+    expect(
+        readableDescription(
+            '<p>A &amp; B</p><script>bad()</script><p>C<br>D</p>'),
+        'A & B\nC\nD');
+  });
+
+  test('only unfinished tasks within 72 hours are near', () {
+    final now = DateTime(2026);
+    final task = Task(1, 'a', now.add(const Duration(days: 3)));
+    expect(task.near(now), isTrue);
+    expect(task.near(now.subtract(const Duration(seconds: 1))), isFalse);
+    expect(task.changed(status: Stage.done).near(now), isFalse);
+    expect(
+        TaskFilter.pending.matches(task.changed(status: Stage.doing)), isTrue);
+    expect(TaskFilter.manual.matches(task.changed(status: Stage.done)), isTrue);
+  });
+
+  for (final size in [const Size(390, 758), const Size(1440, 900)]) {
+    testWidgets('filters and completion at $size', (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      authController.loginAsDemo();
+      await tester.pumpWidget(const MaterialApp(home: TasksScreen()));
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) async {
+        await tester.tap(find.text(label).first);
+        await tester.pumpAndSettle();
+      }
+
+      await tap('کار شخصی');
+      expect(find.text('از LMS'), findsNothing);
+      expect(find.text('مرور یادداشت‌ها'), findsOneWidget);
+      await tap('همه');
+      await tap('عقب‌افتاده');
+      await tester.tap(find.text('انجام‌شده').last);
+      await tester.pumpAndSettle();
+      expect(find.text('عقب‌افتاده'), findsNothing);
+      expect(find.text(Bucket.today.label), findsNothing);
+      await tap('در انتظار');
+      expect(find.text('از LMS'), findsNothing);
+      await tap('انجام‌شده');
+      expect(find.text('از LMS'), findsOneWidget);
+      expect(find.text('مرور یادداشت‌ها'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   test('Saturday to Friday, overdue and completed', () {
     final now = DateTime(2026, 1, 3, 12);
     final lateTask = Task(1, 'a', DateTime(2026, 1, 2));
@@ -44,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تکالیف • نمونه'), findsOneWidget);
     expect(find.text('از LMS'), findsOneWidget);
-    await tester.tap(find.text('کار شخصی'));
+    await tester.tap(find.byTooltip('افزودن کار شخصی'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ذخیره'));
     await tester.pumpAndSettle();
