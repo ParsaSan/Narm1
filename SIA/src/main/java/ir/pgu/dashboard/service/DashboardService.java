@@ -70,15 +70,22 @@ public class DashboardService {
                         currentUser.getId()
                 );
 
+        int currentTerm = 0;
         List<Double> pastTermGpas = new ArrayList<>();
+        List<DashboardStats.TermGrade> termGpas = new ArrayList<>();
 
         for (AcademicTerm term : terms) {
-            if (term.getGpa() != null) {
-                pastTermGpas.add(term.getGpa().doubleValue());
+            // Count regular semesters even when the current GPA is pending.
+            if (!term.isSummer()) {
+                currentTerm++;
             }
+            if (term.getGpa() == null) {
+                continue;
+            }
+            String label = term.isSummer() ? "تابستان" : "ترم " + currentTerm;
+            pastTermGpas.add(term.getGpa().doubleValue());
+            termGpas.add(new DashboardStats.TermGrade(label, term.getGpa()));
         }
-
-        int currentTerm = terms.size();
 
         String gpaTrend = calculateGpaTrend(terms);
 
@@ -131,6 +138,7 @@ public class DashboardService {
                 currentTermCoursesCount,
                 gpaTrend,
                 pastTermGpas,
+                termGpas,
                 upcomingTasks
         );
     }
