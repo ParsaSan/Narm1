@@ -20,5 +20,8 @@ public class DashboardStats {
     private int currentTermCoursesCount;
     private String gpaTrend;
     private List<Double> pastTermGpas;
+    private List<TermGrade> termGpas;
     private List<TaskResponse> upcomingTasks;
+
+    public record TermGrade(String termName, BigDecimal gpa) {}
 }
