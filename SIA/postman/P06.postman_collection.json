@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "SIA P06",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{p06Token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "p06Token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Chart",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/me/curriculum"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Chart\",function(){",
+              "pm.response.to.have.status(200);",
+              "const x=pm.response.json();",
+              "pm.expect(x.slots.length).to.eql(60);",
+              "pm.expect(x.courses.length).to.eql(76);",
+              "pm.expect(x.totalUnits).to.eql(143);",
+              "pm.expect(x.remainingUnits+x.passedUnits).to.eql(143);",
+              "pm.expect(x.currentUnits).to.be.at.most(x.remainingUnits);",
+              "const sw=x.courses.find(o=>o.course.ref===\"T6-5\");",
+              "pm.expect(sw.requirements.some(r=>r.kind===\"pre\" && r.title.includes(\"تحلیل\"))).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Two religion courses",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/me/curriculum?selected=477,479"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Two religion courses\",function(){",
+              "pm.response.to.have.status(200);",
+              "const x=pm.response.json();",
+              "pm.expect(x.selectionValid).to.eql(false);",
+              "pm.expect(x.courses.filter(o=>o.selected && o.reasons.some(r=>r.includes(\"معارف\"))).length).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
