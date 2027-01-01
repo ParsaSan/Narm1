@@ -15,9 +15,15 @@ public class CourseDetailResponse {
     private final List<String> chapters;
     private final boolean enrolled;
 
+    private final String academicStatus;
+    public String getAcademicStatus() { return academicStatus; }
+    public boolean isCanContribute() { return enrolled; }
+    public boolean isAccessible() { return true; }
+
     public CourseDetailResponse(Long id, String code, String title, String instructor,
                                 int units, String schedule, String location, String about,
-                                List<String> chapters, boolean enrolled) {
+                                List<String> chapters, boolean enrolled, String academicStatus) {
+        this.academicStatus = academicStatus;
         this.id = id;
         this.code = code;
         this.title = title;

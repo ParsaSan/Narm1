@@ -1,7 +1,25 @@
 
 package ir.pgu.course.dto;
 
+import ir.pgu.course.model.Course;
+import ir.pgu.profile.model.EnrolledCourse;
+import ir.pgu.enrollment.EligibleCourseService;
+
 public class CourseResponse {
+    public static CourseResponse forStudent(Course c, EnrolledCourse e) {
+        String status = e == null ? "NOT_TAKEN" :
+                e.getAcademicStatus() == null ? "UNKNOWN" : e.getAcademicStatus().name();
+        boolean allowed = e != null && e.getAcademicStatus() != null
+                && EligibleCourseService.ELIGIBLE.contains(e.getAcademicStatus());
+        return new CourseResponse(c.getId(), allowed ? c.getCode() : null,
+                c.getTitle(), c.getEnglishTitle(), c.getDescription(), c.getUnits(), c.getType(),
+                allowed ? e.getInstructorName() : null, allowed, true, null, status,
+                allowed ? e.getTerm() : null, allowed ? e.getGroupNo() : null,
+                allowed ? e.getDeliveryMode() : null, allowed ? e.getScheduleText() : null);
+    }
+
+    public boolean isCanContribute() { return enrolled; }
+
 
     private final Long id;
     private final String code;

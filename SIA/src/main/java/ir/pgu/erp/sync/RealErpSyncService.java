@@ -94,8 +94,8 @@ public class RealErpSyncService implements ErpSyncService {
         Map<String, Course> byCode = new HashMap<>();
         Map<String, Course> byTitle = new HashMap<>();
         for (Course c : courseRepo.findAll()) {
-            byCode.put(c.getCode(), c);
-            byTitle.putIfAbsent(normalize(c.getTitle()), c);
+            if (c.getCode() != null) byCode.put(c.getCode(), c);
+            byTitle.putIfAbsent(courseTitle(c.getTitle()), c);
         }
         Map<String, Course> byAlias = new HashMap<>();
         for (CourseAlias a : aliasRepo.findAll()) {
@@ -109,7 +109,7 @@ public class RealErpSyncService implements ErpSyncService {
         // برنامه‌ی هر (ترم + نام درس)
         Map<String, ScheduleRow> scheduleByKey = new HashMap<>();
         for (ScheduleRow s : schedule) {
-            scheduleByKey.putIfAbsent(s.term() + "|" + normalize(s.courseName()), s);
+            scheduleByKey.putIfAbsent(s.term() + "|" + courseTitle(s.courseName()), s);
         }
 
         // 1) هر ردیف را به یک Course وصل کن و بر اساس Course گروه‌بندی کن
@@ -134,7 +134,7 @@ public class RealErpSyncService implements ErpSyncService {
 
             AcademicStatus status = CourseStatusResolver.resolve(list, currentTerm);
             TermCourseRow latest = CourseStatusResolver.latestRow(list);
-            ScheduleRow sched = scheduleByKey.get(latest.term() + "|" + normalize(latest.courseName()));
+            ScheduleRow sched = scheduleByKey.get(latest.term() + "|" + courseTitle(latest.courseName()));
 
             EnrolledCourse e = existing.get(course.getId());
             if (e == null) {
@@ -188,16 +188,32 @@ public class RealErpSyncService implements ErpSyncService {
         summaryRepo.save(sum);
     }
 
+    static String courseTitle(String raw) {
+        String title = normalize(raw);
+        return switch (title.replace(" ", "")) {
+            case "تحلیلوطراحینرمافزار2", "مهندسینرمافزار" -> "مهندسی نرم افزار";
+            case "تحلیلوطراحینرمافزار", "تحلیلوطراحینرمافزار1" -> "تحلیل و طراحی نرم افزار";
+            case "اندیشهاسلامی1", "اندیشهاسلامی1(مبدأومعاد)", "اندیشهاسلامی1(مبداومعاد)" -> "اندیشه اسلامی 1 (مبدأ و معاد)";
+            case "اندیشهاسلامی2", "اندیشهاسلامی2(نبوتوامامت)" -> "اندیشه اسلامی 2 (نبوت و امامت)";
+            case "تفسیرموضوعینهجالبلاغه" -> "تفسیر موضوعی نهج البلاغه";
+            default -> title;
+        };
+    }
+
     /** کد دقیق، CourseAlias، نام نرمال‌شده، ساخت درس جدید. */
     private Course matchCourse(TermCourseRow r, Map<String, Course> byCode,
                                Map<String, Course> byAlias, Map<String, Course> byTitle) {
-        String title = normalize(r.courseName());
+        String title = courseTitle(r.courseName());
 
+        if (r.courseCode() == null || r.courseCode().isBlank() || title.isBlank())
+            throw new IllegalStateException("کد یا عنوان درس ERP ناقص است.");
+        if ("110711306".equals(r.courseCode()) && "مهندسی نرم افزار".equals(title))
+            throw new IllegalStateException("تعارض کد درس تحلیل و طراحی با مهندسی نرم افزار.");
         Course c = byCode.get(r.courseCode());
         if (c != null) {
             // عنوان ERP روی عنوان seed نوشته می‌شود
             boolean changed = false;
-            if (!title.equals(normalize(c.getTitle()))) { c.setTitle(title); changed = true; }
+            if (!title.equals(courseTitle(c.getTitle()))) { c.setTitle(title); changed = true; }
             if (r.totalUnits() > 0 && !Objects.equals(c.getUnits(), r.totalUnits())) {
                 c.setUnits(r.totalUnits()); changed = true;
             }
@@ -209,6 +225,13 @@ public class RealErpSyncService implements ErpSyncService {
 
         c = byTitle.get(title);
         if (c != null) {
+            if (c.getCode() == null) {
+                if (r.totalUnits() > 0 && !Objects.equals(c.getUnits(), r.totalUnits()))
+                    throw new IllegalStateException("تعداد واحد درس با چارت یکسان نیست.");
+                c.setCode(r.courseCode());
+                byCode.put(r.courseCode(), c);
+                return courseRepo.save(c);
+            }
             // کد ERP متفاوت است؛ برای دفعه‌ی بعد alias ذخیره شود
             CourseAlias a = new CourseAlias();
             a.setCourse(c);

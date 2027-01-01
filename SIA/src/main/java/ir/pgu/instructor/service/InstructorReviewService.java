@@ -39,7 +39,9 @@ public class InstructorReviewService {
     @Transactional(readOnly = true)
     public CourseReviewsResponse getCourseReviews(Long courseId, User currentUser) {
         Course course = findCourse(courseId);
-        Instructor instructor = resolveCourseInstructor(course);
+        Instructor instructor = course.getInstructorId() == null
+                && (course.getInstructor() == null || course.getInstructor().isBlank())
+                ? null : resolveCourseInstructor(course);
 
         List<InstructorReview> reviews =
                 reviewRepository.findByCourseIdOrderByCreatedAtDesc(courseId);
@@ -67,8 +69,8 @@ public class InstructorReviewService {
 
         return new CourseReviewsResponse(
                 course.getId(),
-                instructor.getId(),
-                instructor.getName(),
+                instructor == null ? null : instructor.getId(),
+                instructor == null ? null : instructor.getName(),
                 average,
                 total,
                 distribution,

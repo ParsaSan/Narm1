@@ -113,6 +113,28 @@ class ErpCourseAliasTest {
                 "select course_id from course_aliases where code = 'old'", Long.class));
     }
 
+    @Test
+    void separatesSoftwareCoursesAndCapturesFirstOfficialCode() {
+        var service = service(mock(TransactionTemplate.class));
+        var second = new Course();
+        second.setUnits(3);
+        second.setTitle("مهندسی نرم‌افزار");
+        byTitle.put(RealErpSyncService.courseTitle(second.getTitle()), second);
+        when(courses.save(second)).thenReturn(second);
+        var row = new TermCourseRow("test", "TEST2", "تحلیل و طراحی نرم افزار۲", 3, 0, 0, "", "", "");
+        Object result = ReflectionTestUtils.invokeMethod(service, "matchCourse", row, byCode, byAlias, byTitle);
+        assertSame(second, result);
+        assertEquals("TEST2", second.getCode());
+        assertEquals("تحلیل و طراحی نرم افزار", RealErpSyncService.courseTitle("تحلیل و طراحی نرم‌افزار"));
+        verify(aliases, never()).save(any(CourseAlias.class));
+    }
+
+    @Test
+    void distinguishesIslamicThoughtLevels() {
+        assertEquals(RealErpSyncService.courseTitle("اندیشه اسلامی ۲ (نبوت و امامت)"),
+                     RealErpSyncService.courseTitle("اندیشه اسلامی2"));
+    }
+
     @AfterEach
     void closeDatabase() {
         if (db != null) db.destroy();

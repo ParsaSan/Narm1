@@ -1,7 +1,7 @@
 
 package ir.pgu.course.service;
 
-import ir.pgu.course.dto.CourseAccessResult;
+
 import ir.pgu.course.dto.CourseResponse;
 import ir.pgu.course.model.Course;
 import ir.pgu.course.repository.CourseRepository;
@@ -22,26 +22,20 @@ public class CourseService {
 
     private final CourseRepository courseRepository;
     private final EnrolledCourseRepository enrolledCourseRepository;
-    private final CourseAccessService courseAccessService;
 
-    public List<Course> getCourses(String type, String search) {
-        if (search != null && !search.trim().isEmpty()) {
-            return courseRepository.findByTitleContainingIgnoreCaseOrEnglishTitleContainingIgnoreCaseOrCodeContainingIgnoreCaseOrInstructorContainingIgnoreCase(
-                    search, search, search, search
-            );
-        }
-
-        if (type != null && !type.equals("همه") && !type.trim().isEmpty()) {
-            return courseRepository.findByType(type);
-        }
-
-        return courseRepository.findAll();
+    private boolean matches(CourseResponse item, String query) {
+        if (query == null || query.isBlank()) return true;
+        String key = query.strip().toLowerCase(java.util.Locale.ROOT);
+        return java.util.stream.Stream.of(item.getTitle(), item.getEnglishTitle(),
+                item.getCode(), item.getInstructor())
+                .anyMatch(v -> v != null && v.toLowerCase(java.util.Locale.ROOT).contains(key));
     }
 
     public List<CourseResponse> getCoursesForUser(
             String type, String search, User currentUser) {
 
-        List<Course> courses = getCourses(type, search);
+        List<Course> courses = type == null || type.isBlank() || "همه".equals(type)
+                ? courseRepository.findAll() : courseRepository.findByType(type);
 
         Map<Long, EnrolledCourse> enrolledByCourseId =
                 enrolledCourseRepository.findByStudentUserId(
@@ -53,48 +47,14 @@ public class CourseService {
                                 (first, second) -> first));
 
         return courses.stream()
-                .map(course -> {
-
-                    CourseAccessResult accessResult =
-                            courseAccessService.checkAccess(
-                                    currentUser, course
-                            );
-
-                    EnrolledCourse enrollment =
-                            enrolledByCourseId.get(course.getId());
-
-                    String instructor = (enrollment != null
-                            && enrollment.getInstructorName() != null
-                            && !enrollment.getInstructorName().isBlank())
-                            ? enrollment.getInstructorName()
-                            : course.getInstructor();
-
-                    return new CourseResponse(
-                            course.getId(),
-                            course.getCode(),
-                            course.getTitle(),
-                            course.getEnglishTitle(),
-                            course.getDescription(),
-                            course.getUnits(),
-                            course.getType(),
-                            instructor,
-                            enrollment != null,
-                            accessResult.accessible(),
-                            accessResult.lockedReason(),
-                            enrollment == null || enrollment.getAcademicStatus() == null
-                                    ? null
-                                    : enrollment.getAcademicStatus().name(),
-                            enrollment == null ? null : enrollment.getTerm(),
-                            enrollment == null ? null : enrollment.getGroupNo(),
-                            enrollment == null ? null : enrollment.getDeliveryMode(),
-                            enrollment == null ? null : enrollment.getScheduleText()
-                    );
-                })
+                .map(c -> CourseResponse.forStudent(c, enrolledByCourseId.get(c.getId())))
+                .filter(item -> matches(item, search))
                 .toList();
     }
 
-    public Optional<Course> getCourseById(Long id) {
-        return courseRepository.findById(id);
+    public Optional<CourseResponse> getCourseById(Long id, User user) {
+        return courseRepository.findById(id).map(c -> CourseResponse.forStudent(c,
+                enrolledCourseRepository.findByStudentUserIdAndCourseId(user.getId(), id).orElse(null)));
     }
 
     public Course saveCourse(Course course) {

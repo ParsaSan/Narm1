@@ -55,24 +55,12 @@ public class CourseDetailController {
                 ? courseDescription
                 : d.getAbout();
 
-        boolean enrolled = currentUser != null
-                && currentUser.getId() != null
-                && enrolledRepository.existsByStudentUserIdAndCourseId(currentUser.getId(), id);
-
-        return new CourseDetailResponse(
-                c.getId(),
-                c.getCode(),
-                c.getTitle(),
-                c.getInstructor(),
-                c.getUnits() == null ? 0 : c.getUnits(),
-                d == null ? "" : nz(d.getSchedule()),
-                d == null ? "" : nz(d.getLocation()),
-                about,
-                chapters,
-                enrolled);
-    }
-
-    private static String nz(String s) {
-        return s == null ? "" : s;
+        var enrollment = currentUser == null || currentUser.getId() == null ? null :
+                enrolledRepository.findByStudentUserIdAndCourseId(currentUser.getId(), id).orElse(null);
+        var item = ir.pgu.course.dto.CourseResponse.forStudent(c, enrollment);
+        return new CourseDetailResponse(item.getId(), item.getCode(), item.getTitle(),
+                item.getInstructor(), item.getUnits() == null ? 0 : item.getUnits(),
+                item.getScheduleText() == null ? "" : item.getScheduleText(), "",
+                about, chapters, item.isEnrolled(), item.getAcademicStatus());
     }
 }

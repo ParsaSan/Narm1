@@ -31,8 +31,8 @@ public class CourseController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Course> getCourseById(@PathVariable Long id) {
-        return courseService.getCourseById(id)
+    public ResponseEntity<CourseResponse> getCourseById(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        return courseService.getCourseById(id, user)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

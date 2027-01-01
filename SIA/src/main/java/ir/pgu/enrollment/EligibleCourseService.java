@@ -28,13 +28,7 @@ public class EligibleCourseService {
         return enrolledRepository
                 .findByStudentUserIdAndAcademicStatusIn(userId, ELIGIBLE)
                 .stream()
-                .map(e -> {
-                    Course c = e.getCourse();
-                    return new CourseResponse(
-                            c.getId(), c.getCode(), c.getTitle(), c.getEnglishTitle(),
-                            c.getDescription(), c.getUnits(), c.getType(),
-                            c.getInstructor(), true);
-                })
+                .map(e -> CourseResponse.forStudent(e.getCourse(), e))
                 .toList();
     }
 

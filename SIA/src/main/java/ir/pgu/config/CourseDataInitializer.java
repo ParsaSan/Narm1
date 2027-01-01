@@ -26,9 +26,9 @@ public class CourseDataInitializer implements CommandLineRunner {
 
         List<Course> defaultCourses = List.of(
 
-            // ۱. مهندسی نرم‌افزار ۱
+            // ۱. تحلیل و طراحی نرم افزار
             new Course(
-                null, "110711306", "مهندسی نرم‌افزار ۱", "Software Engineering I",
+                null, "110711306", "تحلیل و طراحی نرم افزار", "Software Analysis and Design",
                 "آشنایی با متدولوژی‌های چابک (Agile)، چرخه حیات نرم‌افزار، تحلیل نیازمندی‌ها، مدل‌سازی با UML و اصول معماری نرم‌افزار.",
                 3, "تخصصی", "ابراهیم صحافی زاده", true
             ),
@@ -132,7 +132,7 @@ public class CourseDataInitializer implements CommandLineRunner {
             existingCourses.putIfAbsent(course.getCode(), course);
         }
 
-        // به‌روزرسانی درس‌های موجود یا اضافه‌کردن درس‌های جدید
+        // فقط درس‌های جدید را اضافه کن تا داده‌های ERP بازنویسی نشوند.
         List<Course> coursesToSave = new ArrayList<>();
 
         for (Course defaultCourse : defaultCourses) {
@@ -142,17 +142,6 @@ public class CourseDataInitializer implements CommandLineRunner {
             if (existingCourse == null) {
                 // درس جدید است
                 coursesToSave.add(defaultCourse);
-            } else {
-                // درس از قبل وجود دارد؛ فقط اطلاعاتش به‌روزرسانی می‌شود
-                existingCourse.setTitle(defaultCourse.getTitle());
-                existingCourse.setEnglishTitle(defaultCourse.getEnglishTitle());
-                existingCourse.setDescription(defaultCourse.getDescription());
-                existingCourse.setUnits(defaultCourse.getUnits());
-                existingCourse.setType(defaultCourse.getType());
-                existingCourse.setInstructor(defaultCourse.getInstructor());
-
-                // شناسه و وضعیت انتخاب درس حفظ می‌شوند
-                coursesToSave.add(existingCourse);
             }
         }
 
