@@ -18,7 +18,6 @@ public class CourseResponse {
                 allowed ? e.getDeliveryMode() : null, allowed ? e.getScheduleText() : null);
     }
 
-    public boolean isCanContribute() { return enrolled; }
 
 
     private final Long id;

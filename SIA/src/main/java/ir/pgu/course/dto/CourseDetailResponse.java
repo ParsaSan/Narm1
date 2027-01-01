@@ -17,7 +17,6 @@ public class CourseDetailResponse {
 
     private final String academicStatus;
     public String getAcademicStatus() { return academicStatus; }
-    public boolean isCanContribute() { return enrolled; }
     public boolean isAccessible() { return true; }
 
     public CourseDetailResponse(Long id, String code, String title, String instructor,

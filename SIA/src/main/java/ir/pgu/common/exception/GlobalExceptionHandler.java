@@ -2,7 +2,6 @@
 package ir.pgu.common.exception;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,14 +28,6 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(status).body(response);
-    }
-
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "message", "شما مجوز انجام این عملیات را ندارید.",
-                "status", HttpStatus.FORBIDDEN.value()
-        ));
     }
 
     @ExceptionHandler(Exception.class)

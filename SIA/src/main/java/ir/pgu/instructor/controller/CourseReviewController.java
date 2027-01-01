@@ -21,31 +21,23 @@ public class CourseReviewController {
 
     private final InstructorReviewService reviewService;
 
-    @GetMapping("/instructors")
-    public java.util.List<InstructorReviewService.Teacher> teachers(
-            @PathVariable Long courseId, HttpServletRequest request) {
-        return reviewService.teachers(courseId, resolveCurrentUser(request));
-    }
-
     @GetMapping
     public ResponseEntity<CourseReviewsResponse> getCourseReviews(
             @PathVariable Long courseId,
-            @RequestParam(name = "instructorId", required = false) Long instructorId,
             HttpServletRequest request
     ) {
         User currentUser = resolveCurrentUser(request);
-        return ResponseEntity.ok(reviewService.getCourseReviews(courseId, currentUser, instructorId));
+        return ResponseEntity.ok(reviewService.getCourseReviews(courseId, currentUser));
     }
 
     @PostMapping
     public ResponseEntity<ReviewResponse> createReview(
             @PathVariable Long courseId,
             @Valid @RequestBody ReviewRequest requestBody,
-            @RequestParam(name = "instructorId", required = false) Long instructorId,
             HttpServletRequest request
     ) {
         User currentUser = resolveCurrentUser(request);
-        ReviewResponse created = reviewService.createReview(courseId, requestBody, currentUser, instructorId);
+        ReviewResponse created = reviewService.createReview(courseId, requestBody, currentUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -53,21 +45,19 @@ public class CourseReviewController {
     public ResponseEntity<ReviewResponse> updateOwnReview(
             @PathVariable Long courseId,
             @Valid @RequestBody ReviewRequest requestBody,
-            @RequestParam(name = "instructorId", required = false) Long instructorId,
             HttpServletRequest request
     ) {
         User currentUser = resolveCurrentUser(request);
-        return ResponseEntity.ok(reviewService.updateOwnReview(courseId, requestBody, currentUser, instructorId));
+        return ResponseEntity.ok(reviewService.updateOwnReview(courseId, requestBody, currentUser));
     }
 
     @DeleteMapping
     public ResponseEntity<Void> deleteOwnReview(
             @PathVariable Long courseId,
-            @RequestParam(name = "instructorId", required = false) Long instructorId,
             HttpServletRequest request
     ) {
         User currentUser = resolveCurrentUser(request);
-        reviewService.deleteOwnReview(courseId, currentUser, instructorId);
+        reviewService.deleteOwnReview(courseId, currentUser);
         return ResponseEntity.noContent().build();
     }
 

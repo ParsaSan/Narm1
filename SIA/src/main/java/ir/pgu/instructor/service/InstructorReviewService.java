@@ -21,11 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Objects;
-import static ir.pgu.erp.parser.TextNormalizer.normalize;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,14 +37,12 @@ public class InstructorReviewService {
     private final ContentFilterService contentFilterService;
 
     @Transactional(readOnly = true)
-    public CourseReviewsResponse getCourseReviews(Long courseId, User currentUser, Long instructorId) {
+    public CourseReviewsResponse getCourseReviews(Long courseId, User currentUser) {
         Course course = findCourse(courseId);
-        requireAuthenticated(currentUser);
-        var all = reviewRepository.findByCourseIdOrderByCreatedAtDesc(courseId);
-        var roster = roster(course, currentUser, all);
-        Instructor instructor = roster.select(instructorId, false);
-        List<InstructorReview> reviews = instructor == null ? List.of() : all.stream()
-                .filter(r -> instructor.getId().equals(r.getInstructor().getId())).toList();
+        Instructor instructor = resolveCourseInstructor(course);
+
+        List<InstructorReview> reviews =
+                reviewRepository.findByCourseIdOrderByCreatedAtDesc(courseId);
 
         Map<Integer, Long> distribution = buildEmptyDistribution();
         long sum = 0;
@@ -74,8 +67,8 @@ public class InstructorReviewService {
 
         return new CourseReviewsResponse(
                 course.getId(),
-                instructor == null ? null : instructor.getId(),
-                instructor == null ? null : instructor.getName(),
+                instructor.getId(),
+                instructor.getName(),
                 average,
                 total,
                 distribution,
@@ -86,13 +79,12 @@ public class InstructorReviewService {
     }
 
     @Transactional
-    public ReviewResponse createReview(Long courseId, ReviewRequest request, User currentUser, Long instructorId) {
+    public ReviewResponse createReview(Long courseId, ReviewRequest request, User currentUser) {
         requireAuthenticated(currentUser);
         Course course = findCourse(courseId);
-        requireContribution(currentUser, courseId);
+        requirePassedOrCurrent(currentUser, courseId);
         contentFilterService.validateClean(request.getComment(), request.getNickname());
-        Instructor instructor = roster(course, currentUser, reviewRepository.findByCourseIdOrderByCreatedAtDesc(courseId))
-                .select(instructorId, true);
+        Instructor instructor = resolveCourseInstructor(course);
 
         boolean alreadyReviewed = reviewRepository.existsByUserIdAndInstructorIdAndCourseId(
                 currentUser.getId(), instructor.getId(), courseId
@@ -119,13 +111,12 @@ public class InstructorReviewService {
     }
 
     @Transactional
-    public ReviewResponse updateOwnReview(Long courseId, ReviewRequest request, User currentUser, Long instructorId) {
+    public ReviewResponse updateOwnReview(Long courseId, ReviewRequest request, User currentUser) {
         requireAuthenticated(currentUser);
         Course course = findCourse(courseId);
-        requireContribution(currentUser, courseId);
+        requirePassedOrCurrent(currentUser, courseId);
         contentFilterService.validateClean(request.getComment(), request.getNickname());
-        Instructor instructor = roster(course, currentUser, reviewRepository.findByCourseIdOrderByCreatedAtDesc(courseId))
-                .select(instructorId, true);
+        Instructor instructor = resolveCourseInstructor(course);
 
         InstructorReview review = reviewRepository
                 .findByUserIdAndInstructorIdAndCourseId(
@@ -148,11 +139,10 @@ public class InstructorReviewService {
     }
 
     @Transactional
-    public void deleteOwnReview(Long courseId, User currentUser, Long instructorId) {
+    public void deleteOwnReview(Long courseId, User currentUser) {
         requireAuthenticated(currentUser);
         Course course = findCourse(courseId);
-        Instructor instructor = roster(course, currentUser, reviewRepository.findByCourseIdOrderByCreatedAtDesc(courseId))
-                .select(instructorId, true);
+        Instructor instructor = resolveCourseInstructor(course);
 
         InstructorReview review = reviewRepository
                 .findByUserIdAndInstructorIdAndCourseId(
@@ -220,7 +210,7 @@ public class InstructorReviewService {
         }
     }
 
-    private void requireContribution(User currentUser, Long courseId) {
+    private void requirePassedOrCurrent(User currentUser, Long courseId) {
         boolean eligible = enrolledCourseRepository.existsByStudentUserIdAndCourseIdAndAcademicStatusIn(
                 currentUser.getId(),
                 courseId,
@@ -241,79 +231,22 @@ public class InstructorReviewService {
                 ));
     }
 
-    public record Teacher(Long instructorId, String instructorName, boolean myInstructor,
-                          boolean canContribute, double averageRating, long totalReviews,
-                          Long myReviewId) {}
+    private Instructor resolveCourseInstructor(Course course) {
+        if (course.getInstructorId() != null) {
+            return instructorRepository.findById(course.getInstructorId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "استاد این درس پیدا نشد."
+                    ));
+        }
 
-    private record Roster(Map<Long, Instructor> members, Long personalId, boolean allowed) {
-        Instructor select(Long requested, boolean writing) {
-            if (requested != null) {
-                Instructor selected = members.get(requested);
-                if (selected == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "این استاد برای درس ثبت نشده است.");
-                return selected;
-            }
-            if (personalId != null) return members.get(personalId);
-            if (members.size() == 1) return members.values().iterator().next();
-            if (!writing) return members.values().stream()
-                    .min(Comparator.comparing(Instructor::getName)).orElse(null);
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "شناسه استاد درس را با instructorId مشخص کنید.");
+        if (course.getInstructor() != null && !course.getInstructor().isBlank()) {
+            return instructorRepository.findByNameIgnoreCase(course.getInstructor().trim())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "استاد این درس پیدا نشد."
+                    ));
         }
-    }
 
-    // Only course-specific ERP names and existing reviews establish membership.
-    // Course-level defaults are a last resort for old records without ERP data.
-    private Roster roster(Course course, User user, List<InstructorReview> reviews) {
-        var entry = enrolledCourseRepository.findByStudentUserIdAndCourseId(user.getId(), course.getId());
-        boolean allowed = entry.map(e -> e.getAcademicStatus())
-                .filter(EligibleCourseService.ELIGIBLE::contains).isPresent();
-        String mine = allowed ? normalize(entry.orElseThrow().getInstructorName()) : "";
-        var names = enrolledCourseRepository.instructorNamesForCourse(course.getId()).stream()
-                .map(ir.pgu.erp.parser.TextNormalizer::normalize).filter(n -> !n.isBlank()).distinct().toList();
-        var directory = new HashMap<String, List<Instructor>>();
-        for (var teacher : instructorRepository.findAll()) {
-            directory.computeIfAbsent(normalize(teacher.getName()), k -> new ArrayList<>()).add(teacher);
-        }
-        var members = new LinkedHashMap<Long, Instructor>();
-        for (String name : names) {
-            var matches = directory.getOrDefault(name, List.of());
-            if (matches.size() == 1) members.put(matches.get(0).getId(), matches.get(0));
-        }
-        for (var review : reviews) {
-            var teacher = review.getInstructor();
-            members.put(teacher.getId(), teacher);
-        }
-        if (names.isEmpty() && members.isEmpty()) {
-            if (course.getInstructorId() != null) {
-                instructorRepository.findById(course.getInstructorId()).ifPresent(i -> members.put(i.getId(), i));
-            } else {
-                var old = directory.getOrDefault(normalize(course.getInstructor()), List.of());
-                if (old.size() == 1) members.put(old.get(0).getId(), old.get(0));
-            }
-        }
-        var matches = directory.getOrDefault(mine, List.of());
-        Long personalId = !mine.isEmpty() && matches.size() == 1 && names.contains(mine)
-                ? matches.get(0).getId() : null;
-        return new Roster(members, personalId, allowed);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Teacher> teachers(Long courseId, User user) {
-        requireAuthenticated(user);
-        Course course = findCourse(courseId);
-        var all = reviewRepository.findByCourseIdOrderByCreatedAtDesc(courseId);
-        var roster = roster(course, user, all);
-        var grouped = all.stream().collect(java.util.stream.Collectors.groupingBy(r -> r.getInstructor().getId()));
-        return roster.members().values().stream().map(i -> {
-            var rows = grouped.getOrDefault(i.getId(), List.of());
-            double avg = rows.stream().mapToInt(InstructorReview::getRating).average().orElse(0);
-            Long own = rows.stream().filter(r -> user.getId().equals(r.getUser().getId()))
-                    .map(InstructorReview::getId).findFirst().orElse(null);
-            return new Teacher(i.getId(), i.getName(), Objects.equals(i.getId(), roster.personalId()),
-                    roster.allowed(), Math.round(avg * 100.0) / 100.0, rows.size(), own);
-        }).sorted(Comparator.comparing(Teacher::myInstructor).reversed()
-                .thenComparing(Teacher::instructorName)).toList();
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "برای این درس استادی ثبت نشده است.");
     }
 
     private String formatUserName(User user) {

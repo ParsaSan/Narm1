@@ -3,7 +3,7 @@ package ir.pgu.resource.service;
 
 import ir.pgu.course.model.Course;
 import ir.pgu.course.repository.CourseRepository;
-import ir.pgu.enrollment.EligibleCourseService;
+import ir.pgu.course.service.CourseAccessService;
 import ir.pgu.resource.dto.FileDownloadResult;
 import ir.pgu.resource.dto.ResourceResponseDTO;
 import ir.pgu.resource.model.Resource;
@@ -47,7 +47,7 @@ public class ResourceService {
     private final ResourceRepository resourceRepository;
     private final CourseRepository courseRepository;
     private final FileStorageService fileStorageService;
-    private final EligibleCourseService eligibleCourseService;
+    private final CourseAccessService courseAccessService;
 
     @Transactional(readOnly = true)
     public List<ResourceResponseDTO> searchResources(
@@ -202,9 +202,16 @@ public class ResourceService {
                         "درس موردنظر پیدا نشد."
                 ));
 
-        if (!eligibleCourseService.canAccess(currentUser, course.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "آپلود برای دانشجویانی مجاز است که این درس را اخذ کرده‌اند.");
+        var accessResult = courseAccessService.checkAccess(
+                currentUser,
+                course
+        );
+
+        if (!accessResult.accessible()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    accessResult.lockedReason()
+            );
         }
 
         String storedFilename = null;
@@ -270,6 +277,18 @@ public class ResourceService {
                         HttpStatus.NOT_FOUND,
                         "منبع موردنظر پیدا نشد."
                 ));
+
+        var accessResult = courseAccessService.checkAccess(
+                currentUser,
+                resource.getCourse()
+        );
+
+        if (!accessResult.accessible()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    accessResult.lockedReason()
+            );
+        }
 
         boolean isOwner = resource.getUploader()
                 .getId()
