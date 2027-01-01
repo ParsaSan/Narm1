@@ -1,0 +1,1799 @@
+{
+  "info": {
+    "name": "SIA P05",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{p05Token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "p05Token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "76 courses",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/courses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 76 courses\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected=[{\"id\": 421, \"title\": \"تحلیل و طراحی نرم افزار\", \"englishTitle\": \"Software Analysis and Design I\", \"description\": \"نیازهای کاربران به مدل رفتاری و ساختاری نرم‌افزار تبدیل می‌شوند.\", \"type\": \"تخصصی\"}, {\"id\": 422, \"title\": \"طراحی پایگاه داده‌ها\", \"englishTitle\": \"Database Design\", \"description\": \"طراحی پایگاه داده از شناخت روابط میان موجودیت‌ها آغاز می‌شود.\", \"type\": \"تخصصی\"}, {\"id\": 423, \"title\": \"سیستم‌های عامل\", \"englishTitle\": \"Operating Systems\", \"description\": \"سیستم‌عامل پردازنده، حافظه و ابزارهای ورودی و خروجی را میان برنامه‌ها تقسیم می‌کند.\", \"type\": \"تخصصی\"}, {\"id\": 424, \"title\": \"طراحی کامپایلرها\", \"englishTitle\": \"Compiler Design\", \"description\": \"مسیر تبدیل متن برنامه به کد اجرایی را بررسی می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 425, \"title\": \"طراحی الگوریتم‌ها\", \"englishTitle\": \"Algorithm Design\", \"description\": \"برای یک مسئله چند راه‌حل می‌سازید و درستی و هزینه هرکدام را تحلیل می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 426, \"title\": \"زبان تخصصی\", \"englishTitle\": \"English for Computer Engineering\", \"description\": \"خواندن و نوشتن متن فنی انگلیسی با مستندات واقعی نرم‌افزار تمرین می‌شود.\", \"type\": \"تخصصی\"}, {\"id\": 427, \"title\": \"برنامه سازی پیشرفته\", \"englishTitle\": \"Advanced Programming\", \"description\": \"برنامه‌های بزرگ را به اجزایی با مسئولیت مشخص تقسیم می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 428, \"title\": \"ریاضیات گسسته\", \"englishTitle\": \"Discrete Mathematics\", \"description\": \"ساختارهای گسسته ابزار بیان دقیق مسائل رایانشی هستند.\", \"type\": \"پایه\"}, {\"id\": 429, \"title\": \"کارگاه کامپیوتر\", \"englishTitle\": \"Computer Workshop\", \"description\": \"مهارت راه‌اندازی و نگهداری رایانه را در کارگاه تمرین می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 430, \"title\": \"مبانی کامپیوتر و برنامه سازی\", \"englishTitle\": \"Introduction to Computing and Programming\", \"description\": \"مسئله را به گام‌های قابل اجرا برای رایانه تبدیل می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 431, \"title\": \"آشنایی با صنعت کامپیوتر\", \"englishTitle\": \"Introduction to the Computing Industry\", \"description\": \"با نقش‌های حرفه‌ای و فرایند ساخت محصول رایانشی آشنا می‌شوید.\", \"type\": \"تخصصی\"}, {\"id\": 432, \"title\": \"داده ساختارها و الگوریتم ها\", \"englishTitle\": \"Data Structures and Algorithms\", \"description\": \"انتخاب ساختار داده بر سرعت و حافظه مصرفی برنامه اثر می‌گذارد.\", \"type\": \"تخصصی\"}, {\"id\": 433, \"title\": \"مدارهای منطقی\", \"englishTitle\": \"Logic Circuits\", \"description\": \"از منطق دودویی برای ساخت مدارهای ترکیبی و ترتیبی استفاده می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 434, \"title\": \"مدارهای الکتریکی و الکترونیکی\", \"englishTitle\": \"Electrical and Electronic Circuits\", \"description\": \"رابطه ولتاژ و جریان را در مدارهای خطی و قطعات نیمه‌رسانا تحلیل می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 435, \"title\": \"اندیشه اسلامی 1(مبدأ و معاد)\", \"englishTitle\": \"Islamic Thought I: Origin and Resurrection\", \"description\": \"مبانی اعتقاد به خدا و زندگی پس از مرگ در اندیشه اسلامی بررسی می‌شود.\", \"type\": \"عمومی\"}, {\"id\": 436, \"title\": \"ریاضی عمومی1_مهندسی\", \"englishTitle\": \"Calculus I\", \"description\": \"تغییر و انباشت کمیت‌ها را با حساب تک‌متغیره مدل می‌کنید.\", \"type\": \"پایه\"}, {\"id\": 437, \"title\": \"زبان عمومی\", \"englishTitle\": \"General English\", \"description\": \"درک متن و ارتباط روزمره دانشگاهی به زبان انگلیسی را تمرین می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 438, \"title\": \"فیزیک 1 _مهندسی\", \"englishTitle\": \"Physics I: Mechanics\", \"description\": \"حرکت و برهم‌کنش اجسام با قوانین مکانیک کلاسیک توصیف می‌شود.\", \"type\": \"پایه\"}, {\"id\": 439, \"title\": \"تربیت بدنی\", \"englishTitle\": \"Physical Education\", \"description\": \"اصول فعالیت بدنی ایمن و متناسب با توان فردی را یاد می‌گیرید.\", \"type\": \"عمومی\"}, {\"id\": 440, \"title\": \"ریاضی عمومی2_مهندسی\", \"englishTitle\": \"Calculus II\", \"description\": \"توابع چندمتغیره و میدان‌های برداری را در فضا بررسی می‌کنید.\", \"type\": \"پایه\"}, {\"id\": 441, \"title\": \"فارسی عمومی\", \"englishTitle\": \"General Persian\", \"description\": \"خوانش متون فارسی را با تمرین بیان دقیق اندیشه پیوند می‌دهید.\", \"type\": \"عمومی\"}, {\"id\": 442, \"title\": \"فیزیک2 _ مهندسی\", \"englishTitle\": \"Physics II: Electricity and Magnetism\", \"description\": \"پدیده‌های الکتریکی و مغناطیسی را از بار ساکن تا میدان متغیر دنبال می‌کنید.\", \"type\": \"پایه\"}, {\"id\": 443, \"title\": \"کارگاه عمومی\", \"englishTitle\": \"General Workshop\", \"description\": \"مهارت‌های پایه ساخت قطعه و کار ایمن با ابزار را زیر نظر مربی تمرین می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 444, \"title\": \"آزفیزیک 2 _ مهندسی\", \"englishTitle\": \"Physics II Laboratory\", \"description\": \"قوانین الکتریسیته و مغناطیس را با اندازه‌گیری تجربی می‌آزمایید.\", \"type\": \"پایه\"}, {\"id\": 445, \"title\": \"آمار و احتمالات مهندسی (کامپیوتر)\", \"englishTitle\": \"Engineering Probability and Statistics\", \"description\": \"از احتمال و آمار برای تصمیم‌گیری بر پایه داده‌های محدود استفاده می‌کنید.\", \"type\": \"پایه\"}, {\"id\": 446, \"title\": \"آیین زندگی (اخلاق کاربردی)\", \"englishTitle\": \"Applied Ethics in Everyday Life\", \"description\": \"تعارض میان ارزش‌ها در زندگی روزمره و محیط دانشگاه را تحلیل می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 447, \"title\": \"معادلات دیفرانسیل _مهندسی\", \"englishTitle\": \"Differential Equations\", \"description\": \"روابط میان کمیت‌ها و نرخ تغییرشان را به معادله تبدیل می‌کنید.\", \"type\": \"پایه\"}, {\"id\": 448, \"title\": \"مهارت های نرم شغلی\", \"englishTitle\": \"Workplace Soft Skills\", \"description\": \"مهارت ارتباط و همکاری در تیم‌های حرفه‌ای را تمرین می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 449, \"title\": \"ورزش1\", \"englishTitle\": \"Sport I\", \"description\": \"فنون پایه یک رشته ورزشی منتخب را در شرایط کنترل‌شده فرا می‌گیرید.\", \"type\": \"عمومی\"}, {\"id\": 450, \"title\": \"آمادگی در برابر حوادث و سوانح\", \"englishTitle\": \"Disaster Preparedness\", \"description\": \"برای مواجهه فردی و خانوادگی با سوانح برنامه‌ریزی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 451, \"title\": \"تفسیر موضوعی قرآن\", \"englishTitle\": \"Thematic Interpretation of the Quran\", \"description\": \"شیوه مطالعه آیات مرتبط با یک موضوع را با توجه به بافت هر آیه می‌آموزید.\", \"type\": \"عمومی\"}, {\"id\": 452, \"title\": \"روش پژوهش و ارائه\", \"englishTitle\": \"Research Methods and Presentation\", \"description\": \"یک پرسش پژوهشی را از مرور منابع تا ارائه یافته‌ها پیگیری می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 453, \"title\": \"معماری کامپیوتر\", \"englishTitle\": \"Computer Architecture\", \"description\": \"ارتباط میان دستورهای برنامه و اجزای پردازنده را بررسی می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 454, \"title\": \"نظریه زبانهاو ماشین ها\", \"englishTitle\": \"Formal Languages and Automata Theory\", \"description\": \"توان و محدودیت مدل‌های محاسبه را از طریق زبان‌های صوری مطالعه می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 455, \"title\": \"انقلاب اسلامی ایران\", \"englishTitle\": \"Islamic Revolution of Iran\", \"description\": \"زمینه‌های اجتماعی، اقتصادی و سیاسی انقلاب ۱۳۵۷ را در بستر تاریخ معاصر ایران بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 456, \"title\": \"دانش خانواده و جمعیت\", \"englishTitle\": \"Family and Population Studies\", \"description\": \"رابطه تصمیم‌های خانوادگی و تغییرات جمعیتی را بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 457, \"title\": \"آزمایشگاه مدارهای الکتریکی و الکترونیکی\", \"englishTitle\": \"Electrical and Electronic Circuits Laboratory\", \"description\": \"تحلیل نظری مدار را با شبیه‌سازی و اندازه‌گیری روی میز آزمایش مقایسه می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 458, \"title\": \"آزمایشگاه مدارهای منطقی\", \"englishTitle\": \"Logic Circuits Laboratory\", \"description\": \"مدارهای منطقی را می‌سازید و خروجی واقعی را با جدول درستی تطبیق می‌دهید.\", \"type\": \"تخصصی\"}, {\"id\": 459, \"title\": \"تاریخ تحلیلی صدر اسلام\", \"englishTitle\": \"Analytical History of Early Islam\", \"description\": \"شکل‌گیری جامعه نخستین مسلمانان را با مطالعه نقادانه گزارش‌های تاریخی دنبال می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 460, \"title\": \"جبر خطی کاربردی\", \"englishTitle\": \"Applied Linear Algebra\", \"description\": \"ماتریس‌ها را برای نمایش تبدیل‌ها و حل مسائل داده‌محور به کار می‌برید.\", \"type\": \"تخصصی\"}, {\"id\": 461, \"title\": \"آزمایشگاه معماری کامپیوتر\", \"englishTitle\": \"Computer Architecture Laboratory\", \"description\": \"عملکرد یک پردازنده ساده را با ساخت و شبیه‌سازی اجزای آن بررسی می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 462, \"title\": \"طراحی زبان‌های برنامه‌سازی\", \"englishTitle\": \"Programming Language Design\", \"description\": \"تصمیم‌های طراحی زبان را از نظر خوانایی، ایمنی نوع و رفتار زمان اجرا مقایسه می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 463, \"title\": \"داده‌کاوی\", \"englishTitle\": \"Data Mining\", \"description\": \"از مجموعه داده خام به الگوهایی می‌رسید که بتوان اعتبارشان را سنجید.\", \"type\": \"تخصصی\"}, {\"id\": 464, \"title\": \"شبکه‌های کامپیوتری\", \"englishTitle\": \"Computer Networks\", \"description\": \"مسیر انتقال داده میان دو برنامه را از رسانه فیزیکی تا لایه کاربرد دنبال می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 465, \"title\": \"طراحی سیستم‌های دیجیتال\", \"englishTitle\": \"Digital Systems Design\", \"description\": \"رفتار یک سامانه دیجیتال را در سطح انتقال ثبات توصیف و برای پیاده‌سازی سخت‌افزاری آماده می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 466, \"title\": \"مهندسی نرم‌افزار\", \"englishTitle\": \"Software Engineering (Software Analysis and Design II)\", \"description\": \"این درس ادامه تحلیل و طراحی نرم‌افزار است.\", \"type\": \"تخصصی\"}, {\"id\": 467, \"title\": \"آزمایشگاه سیستم‌های عامل\", \"englishTitle\": \"Operating Systems Laboratory\", \"description\": \"سازوکارهای سیستم‌عامل را با برنامه‌های کوچک در محیط لینوکس تجربه می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 468, \"title\": \"کارآموزی\", \"englishTitle\": \"Internship\", \"description\": \"دانش دانشگاهی را در محیط حرفه‌ای و زیر نظر سرپرست به کار می‌گیرید.\", \"type\": \"تخصصی\"}, {\"id\": 469, \"title\": \"هوش مصنوعی\", \"englishTitle\": \"Artificial Intelligence\", \"description\": \"مسئله را از دید یک عامل هوشمند صورت‌بندی می‌کنید و روش تصمیم‌گیری مناسب را می‌سنجید.\", \"type\": \"تخصصی\"}, {\"id\": 470, \"title\": \"پروژه کارشناسی\", \"englishTitle\": \"Undergraduate Capstone Project\", \"description\": \"یک مسئله مهندسی را با راهنمایی استاد از تعریف تا دفاع نهایی پیش می‌برید.\", \"type\": \"تخصصی\"}, {\"id\": 471, \"title\": \"بازیابی اطلاعات\", \"englishTitle\": \"Information Retrieval\", \"description\": \"روش یافتن و رتبه‌بندی اسناد مرتبط با پرس‌وجوی کاربر را فرا می‌گیرید.\", \"type\": \"تخصصی\"}, {\"id\": 472, \"title\": \"آزمایشگاه شبکه‌های کامپیوتری\", \"englishTitle\": \"Computer Networks Laboratory\", \"description\": \"یک شبکه کوچک آزمایشگاهی را پیکربندی و صحت ارتباط اجزای آن را بررسی می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 473, \"title\": \"علوم و معارف دفاع مقدس و مقاومت\", \"englishTitle\": \"Studies of the Iran–Iraq War and Resistance\", \"description\": \"جنگ ایران و عراق را از منظر تاریخ، جغرافیا و سازمان اجتماعی بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 474, \"title\": \"امنیت سیستم‌های کامپیوتری\", \"englishTitle\": \"Computer Systems Security\", \"description\": \"اصول حفاظت از داده و خدمات را در طراحی و بهره‌برداری سامانه‌ها می‌آموزید.\", \"type\": \"تخصصی\"}, {\"id\": 475, \"title\": \"سیستم‌های نهفته و بی‌درنگ\", \"englishTitle\": \"Embedded and Real-Time Systems\", \"description\": \"برای سامانه‌ای با حافظه و زمان محدود، تعامل نرم‌افزار و سخت‌افزار را طراحی می‌کنید.\", \"type\": \"تخصصی\"}, {\"id\": 476, \"title\": \"اندیشه اسلامی ۲ (نبوت و امامت)\", \"englishTitle\": \"Islamic Thought II: Prophethood and Imamate\", \"description\": \"در ادامه مباحث خداشناسی، مسئله هدایت و مرجعیت دینی را در کلام اسلامی بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 477, \"title\": \"انسان در اسلام\", \"englishTitle\": \"Human Nature in Islam\", \"description\": \"تصویر انسان در متون اسلامی را از منظر کرامت، آزادی و غایت زندگی می‌خوانید.\", \"type\": \"عمومی\"}, {\"id\": 478, \"title\": \"حقوق اجتماعی و سیاسی در اسلام\", \"englishTitle\": \"Social and Political Rights in Islam\", \"description\": \"رابطه حقوق فرد، جامعه و حکومت را در منابع و دیدگاه‌های اسلامی بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 479, \"title\": \"فلسفه اخلاق (با تکیه بر مباحث تربیتی)\", \"englishTitle\": \"Moral Philosophy and Education\", \"description\": \"معیار داوری اخلاقی را در نظریه‌های مختلف با تأکید بر تربیت مقایسه می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 480, \"title\": \"اخلاق اسلامی (مبانی و مفاهیم)\", \"englishTitle\": \"Islamic Ethics: Foundations and Concepts\", \"description\": \"مبانی فضیلت و رذیلت را در منابع اخلاق اسلامی مطالعه می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 481, \"title\": \"عرفان عملی اسلام\", \"englishTitle\": \"Practical Islamic Mysticism\", \"description\": \"اصطلاحات سیر و سلوک را در متون عرفانی اسلامی مطالعه می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 482, \"title\": \"آشنایی با قانون اساسی جمهوری اسلامی ایران\", \"englishTitle\": \"Constitution of the Islamic Republic of Iran\", \"description\": \"ساختار حکومت و حقوق ملت را با مراجعه مستقیم به اصول قانون اساسی بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 483, \"title\": \"اندیشه سیاسی حضرت امام خمینی (ره)\", \"englishTitle\": \"Political Thought of Imam Khomeini\", \"description\": \"مفاهیم اصلی اندیشه سیاسی امام خمینی را در زمینه تاریخی نوشته‌ها و سخنرانی‌های او می‌خوانید.\", \"type\": \"عمومی\"}, {\"id\": 484, \"title\": \"تاریخ امامت\", \"englishTitle\": \"History of the Imamate\", \"description\": \"سیر تاریخی امامت شیعه را در بستر تحولات سیاسی و فرهنگی بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 485, \"title\": \"تاریخ فرهنگ و تمدن اسلام و ایران\", \"englishTitle\": \"Cultural and Civilizational History of Islam and Iran\", \"description\": \"تبادل دانش، هنر و نهادهای فرهنگی میان ایران و جهان اسلام را دنبال می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 486, \"title\": \"تفسیر موضوعی نهج‌البلاغه\", \"englishTitle\": \"Thematic Interpretation of Nahj al-Balagha\", \"description\": \"مضامین مشترک خطبه‌ها، نامه‌ها و حکمت‌های نهج‌البلاغه را در بافت هر متن بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 487, \"title\": \"آشنایی با ارزش‌های دفاع مقدس\", \"englishTitle\": \"Values of the Sacred Defense\", \"description\": \"تجربه زیسته مردم در جنگ ایران و عراق را از دریچه خاطرات، ادبیات و هنر مطالعه می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 488, \"title\": \"آشنایی با کلیات حقوق شهروندی\", \"englishTitle\": \"Introduction to Citizens’ Rights\", \"description\": \"با حقوق و مسئولیت‌های شهروندان در موقعیت‌های روزمره آشنا می‌شوید.\", \"type\": \"عمومی\"}, {\"id\": 489, \"title\": \"آیین نگارش\", \"englishTitle\": \"Persian Writing and Composition\", \"description\": \"متن فارسی را متناسب با هدف و مخاطب سازمان می‌دهید.\", \"type\": \"عمومی\"}, {\"id\": 490, \"title\": \"استانداردسازی\", \"englishTitle\": \"Standardization\", \"description\": \"مسیر تبدیل نیازهای فنی به الزامات قابل سنجش را بررسی می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 491, \"title\": \"شناخت محیط زیست\", \"englishTitle\": \"Environmental Studies\", \"description\": \"رابطه فعالیت انسانی، منابع طبیعی و سلامت اکوسیستم را مطالعه می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 492, \"title\": \"کارآفرینی\", \"englishTitle\": \"Entrepreneurship\", \"description\": \"یک مسئله مشتری را به فرضیه کسب‌وکار قابل آزمون تبدیل می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 493, \"title\": \"مدیریت بحران\", \"englishTitle\": \"Crisis Management\", \"description\": \"هماهنگی سازمانی پیش، حین و پس از بحران را تمرین می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 494, \"title\": \"مهارت‌های زندگی دانشجویی\", \"englishTitle\": \"Student Life Skills\", \"description\": \"برای مدیریت زمان، فشار تحصیلی و روابط دانشگاهی راهکار عملی پیدا می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 495, \"title\": \"ورزش ۲\", \"englishTitle\": \"Sport II\", \"description\": \"مهارت‌های رشته منتخب را در شرایط متغیر و با تصمیم‌گیری سریع‌تر تمرین می‌کنید.\", \"type\": \"عمومی\"}, {\"id\": 496, \"title\": \"ورزش ۳\", \"englishTitle\": \"Sport III\", \"description\": \"برای بهبود عملکرد مستقل در رشته منتخب، تمرین و رقابت را برنامه‌ریزی می‌کنید.\", \"type\": \"عمومی\"}];",
+              "pm.expect(data.length).to.eql(76);",
+              "for (const row of expected) {",
+              " const got=data.find(x=>x.id===row.id);",
+              " for(const key of Object.keys(row)) pm.expect(got[key],row.id+\" \"+key).to.eql(row[key]);",
+              "}",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "421 تحلیل و طراحی نرم افزار",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/421"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 421 تحلیل و طراحی نرم افزار\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 421, \"title\": \"تحلیل و طراحی نرم افزار\", \"about\": \"نیازهای کاربران به مدل رفتاری و ساختاری نرم‌افزار تبدیل می‌شوند. برای سامانه انتخاب واحد، سناریوی ثبت درس را از مصاحبه تا طراحی کلاس‌ها دنبال می‌کنید. این درس پیش‌نیاز «مهندسی نرم‌افزار» است.\", \"chapters\": [\"فصل ۱: ذی‌نفعان و مرز سیستم\", \"فصل ۲: استخراج و اولویت‌بندی نیازها\", \"فصل ۳: موارد کاربرد و مسیرهای استثنا\", \"فصل ۴: مدل دامنه و نمودار کلاس UML\", \"فصل ۵: نمودار توالی و اعتبارسنجی طرح\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "422 طراحی پایگاه داده‌ها",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/422"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 422 طراحی پایگاه داده‌ها\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 422, \"title\": \"طراحی پایگاه داده‌ها\", \"about\": \"طراحی پایگاه داده از شناخت روابط میان موجودیت‌ها آغاز می‌شود. در مدل ثبت‌نام، با تعریف کلیدها و قیود از ثبت تکراری دانشجو جلوگیری می‌کنید.\", \"chapters\": [\"فصل ۱: مدل موجودیت و رابطه\", \"فصل ۲: تبدیل مدل به جدول و کلید\", \"فصل ۳: وابستگی تابعی و نرمال‌سازی\", \"فصل ۴: پرس‌وجو و پیوند در SQL\", \"فصل ۵: تراکنش و انتخاب نمایه\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "423 سیستم‌های عامل",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/423"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 423 سیستم‌های عامل\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 423, \"title\": \"سیستم‌های عامل\", \"about\": \"سیستم‌عامل پردازنده، حافظه و ابزارهای ورودی و خروجی را میان برنامه‌ها تقسیم می‌کند. با ترسیم خط زمانی چند فرایند، اثر سیاست زمان‌بندی را بر زمان انتظار می‌سنجید.\", \"chapters\": [\"فصل ۱: فراخوان سیستمی و فرایند\", \"فصل ۲: نخ‌ها و زمان‌بندی پردازنده\", \"فصل ۳: همگام‌سازی و بن‌بست\", \"فصل ۴: صفحه‌بندی و حافظه مجازی\", \"فصل ۵: سیستم فایل و مدیریت ورودی و خروجی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "424 طراحی کامپایلرها",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/424"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 424 طراحی کامپایلرها\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 424, \"title\": \"طراحی کامپایلرها\", \"about\": \"مسیر تبدیل متن برنامه به کد اجرایی را بررسی می‌کنید. با ساخت مترجم یک زبان کوچک، محل خطاهای واژگانی، نحوی و معنایی را تشخیص می‌دهید.\", \"chapters\": [\"فصل ۱: توکن‌ها و تحلیل واژگانی\", \"فصل ۲: گرامر و تجزیه نحوی\", \"فصل ۳: جدول نماد و بررسی نوع\", \"فصل ۴: تولید کد میانی\", \"فصل ۵: بهینه‌سازی محلی و تولید کد مقصد\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "425 طراحی الگوریتم‌ها",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/425"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 425 طراحی الگوریتم‌ها\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 425, \"title\": \"طراحی الگوریتم‌ها\", \"about\": \"برای یک مسئله چند راه‌حل می‌سازید و درستی و هزینه هرکدام را تحلیل می‌کنید. مسئله انتخاب فعالیت نمونه‌ای برای بررسی مرز کارایی روش حریصانه است.\", \"chapters\": [\"فصل ۱: تحلیل مجانبی و روابط بازگشتی\", \"فصل ۲: تقسیم و حل\", \"فصل ۳: انتخاب حریصانه و استدلال تعویض\", \"فصل ۴: برنامه‌ریزی پویا\", \"فصل ۵: کاهش مسائل و مفاهیم NP\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "426 زبان تخصصی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/426"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 426 زبان تخصصی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 426, \"title\": \"زبان تخصصی\", \"about\": \"خواندن و نوشتن متن فنی انگلیسی با مستندات واقعی نرم‌افزار تمرین می‌شود. در پایان، راهنمای کوتاهی برای استفاده از یک کتابخانه می‌نویسید.\", \"chapters\": [\"فصل ۱: ساخت واژگان تخصصی\", \"فصل ۲: خواندن مشخصات فنی\", \"فصل ۳: تفسیر پیام خطا و مستندات API\", \"فصل ۴: خلاصه‌نویسی مقاله رایانشی\", \"فصل ۵: نگارش و ارائه راهنمای فنی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "427 برنامه سازی پیشرفته",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/427"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 427 برنامه سازی پیشرفته\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 427, \"title\": \"برنامه سازی پیشرفته\", \"about\": \"برنامه‌های بزرگ را به اجزایی با مسئولیت مشخص تقسیم می‌کنید. در پروژه مدیریت کتابخانه، قابلیت‌های جدید را با حفظ رفتار قبلی برنامه اضافه می‌کنید.\", \"chapters\": [\"فصل ۱: کلاس و کپسوله‌سازی\", \"فصل ۲: ترکیب، ارث‌بری و چندریختی\", \"فصل ۳: رابط‌ها و انواع عمومی\", \"فصل ۴: مجموعه‌ها و مدیریت استثنا\", \"فصل ۵: ماندگاری داده و آزمون واحد\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "428 ریاضیات گسسته",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/428"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 428 ریاضیات گسسته\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 428, \"title\": \"ریاضیات گسسته\", \"about\": \"ساختارهای گسسته ابزار بیان دقیق مسائل رایانشی هستند. با مدل‌کردن پیش‌نیازهای دروس به شکل گراف، وجود وابستگی دوری را بررسی می‌کنید.\", \"chapters\": [\"فصل ۱: منطق گزاره‌ها و محمول‌ها\", \"فصل ۲: روش‌های اثبات و استقرا\", \"فصل ۳: مجموعه، رابطه و تابع\", \"فصل ۴: شمارش و اصل شمول و عدم شمول\", \"فصل ۵: گراف، مسیر و درخت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 کارگاه کامپیوتر",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/429"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 429 کارگاه کامپیوتر\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 429, \"title\": \"کارگاه کامپیوتر\", \"about\": \"مهارت راه‌اندازی و نگهداری رایانه را در کارگاه تمرین می‌کنید. برای یک رایانه آموزشی، مشخصات قطعات و مراحل تشخیص یک خرابی را ثبت می‌کنید.\", \"chapters\": [\"فصل ۱: ایمنی و شناسایی قطعات\", \"فصل ۲: سازگاری و نصب سخت‌افزار\", \"فصل ۳: راه‌اندازی سیستم‌عامل\", \"فصل ۴: مدیریت فایل و خط فرمان\", \"فصل ۵: پشتیبان‌گیری و عیب‌یابی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "430 مبانی کامپیوتر و برنامه سازی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/430"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 430 مبانی کامپیوتر و برنامه سازی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 430, \"title\": \"مبانی کامپیوتر و برنامه سازی\", \"about\": \"مسئله را به گام‌های قابل اجرا برای رایانه تبدیل می‌کنید. با نوشتن برنامه تحلیل نمره‌ها، کنترل ورودی و آزمودن حالت‌های مرزی را یاد می‌گیرید.\", \"chapters\": [\"فصل ۱: نمایش داده و الگوریتم\", \"فصل ۲: متغیر، عبارت و ورودی و خروجی\", \"فصل ۳: شرط و حلقه\", \"فصل ۴: تابع و محدوده متغیر\", \"فصل ۵: آرایه، رشته و اشکال‌زدایی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "431 آشنایی با صنعت کامپیوتر",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/431"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 431 آشنایی با صنعت کامپیوتر\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 431, \"title\": \"آشنایی با صنعت کامپیوتر\", \"about\": \"با نقش‌های حرفه‌ای و فرایند ساخت محصول رایانشی آشنا می‌شوید. مسیر یک محصول را از شناسایی نیاز مشتری تا پشتیبانی پس از عرضه ترسیم می‌کنید.\", \"chapters\": [\"فصل ۱: بخش‌های صنعت رایانه\", \"فصل ۲: نقش‌های فنی و محصول\", \"فصل ۳: چرخه توسعه و پشتیبانی\", \"فصل ۴: مالکیت فکری و اخلاق حرفه‌ای\", \"فصل ۵: تحلیل موقعیت شغلی و مسیر یادگیری\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "432 داده ساختارها و الگوریتم ها",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/432"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 432 داده ساختارها و الگوریتم ها\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 432, \"title\": \"داده ساختارها و الگوریتم ها\", \"about\": \"انتخاب ساختار داده بر سرعت و حافظه مصرفی برنامه اثر می‌گذارد. برای فهرست مخاطبان، هزینه جست‌وجو و درج را در چند پیاده‌سازی مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: هزینه عملیات و آرایه پویا\", \"فصل ۲: فهرست پیوندی، پشته و صف\", \"فصل ۳: درخت جست‌وجو و هیپ\", \"فصل ۴: جدول درهم‌سازی و برخورد\", \"فصل ۵: مرتب‌سازی و پیمایش گراف\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "433 مدارهای منطقی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/433"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 433 مدارهای منطقی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 433, \"title\": \"مدارهای منطقی\", \"about\": \"از منطق دودویی برای ساخت مدارهای ترکیبی و ترتیبی استفاده می‌کنید. یک شمارنده را از جدول حالت تا مدار نهایی طراحی و رفتار آن را بررسی می‌کنید.\", \"chapters\": [\"فصل ۱: مبناهای عددی و کدگذاری\", \"فصل ۲: جبر بول و نقشه کارنو\", \"فصل ۳: جمع‌کننده، رمزگشا و مالتی‌پلکسر\", \"فصل ۴: فلیپ‌فلاپ و ثبات\", \"فصل ۵: شمارنده و ماشین حالت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "434 مدارهای الکتریکی و الکترونیکی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/434"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 434 مدارهای الکتریکی و الکترونیکی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 434, \"title\": \"مدارهای الکتریکی و الکترونیکی\", \"about\": \"رابطه ولتاژ و جریان را در مدارهای خطی و قطعات نیمه‌رسانا تحلیل می‌کنید. با محاسبه پاسخ یک مدار RC، زمان رسیدن ولتاژ به آستانه مشخص را تخمین می‌زنید.\", \"chapters\": [\"فصل ۱: قوانین اهم و کیرشهف\", \"فصل ۲: تحلیل گره و معادل تونن\", \"فصل ۳: خازن، سلف و پاسخ گذرا\", \"فصل ۴: دیود و یکسوسازی\", \"فصل ۵: ترانزیستور در نقش کلید و تقویت‌کننده\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "435 اندیشه اسلامی 1(مبدأ و معاد)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/435"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 435 اندیشه اسلامی 1(مبدأ و معاد)\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 435, \"title\": \"اندیشه اسلامی 1(مبدأ و معاد)\", \"about\": \"مبانی اعتقاد به خدا و زندگی پس از مرگ در اندیشه اسلامی بررسی می‌شود. در خواندن یک استدلال کلامی، مقدمات، نتیجه و پرسش‌های انتقادی آن را مشخص می‌کنید. این درس پیش‌نیاز «اندیشه اسلامی ۲ (نبوت و امامت)» است.\", \"chapters\": [\"فصل ۱: شناخت و نسبت عقل و ایمان\", \"فصل ۲: استدلال‌های خداشناسی\", \"فصل ۳: توحید و صفات الهی\", \"فصل ۴: عدل، اختیار و مسئله شر\", \"فصل ۵: معاد و مسئولیت انسان\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "436 ریاضی عمومی1_مهندسی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/436"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 436 ریاضی عمومی1_مهندسی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 436, \"title\": \"ریاضی عمومی1_مهندسی\", \"about\": \"تغییر و انباشت کمیت‌ها را با حساب تک‌متغیره مدل می‌کنید. از مشتق برای یافتن ابعاد بهینه یک ظرف و از انتگرال برای محاسبه حجم آن استفاده می‌کنید.\", \"chapters\": [\"فصل ۱: تابع، حد و پیوستگی\", \"فصل ۲: مشتق و قواعد مشتق‌گیری\", \"فصل ۳: اکسترمم و بهینه‌سازی\", \"فصل ۴: انتگرال معین و قضیه بنیادی\", \"فصل ۵: دنباله و همگرایی سری‌ها\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "437 زبان عمومی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/437"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 437 زبان عمومی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 437, \"title\": \"زبان عمومی\", \"about\": \"درک متن و ارتباط روزمره دانشگاهی به زبان انگلیسی را تمرین می‌کنید. از روی یک اطلاعیه، نکات اصلی را استخراج و برای دریافت توضیح بیشتر ایمیل می‌نویسید.\", \"chapters\": [\"فصل ۱: واژه در بافت جمله\", \"فصل ۲: زمان‌ها و ساختار جمله\", \"فصل ۳: خواندن برای دریافت ایده اصلی\", \"فصل ۴: شنیدن و گفت‌وگوی دانشگاهی\", \"فصل ۵: نگارش بند و ایمیل\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "438 فیزیک 1 _مهندسی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/438"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 438 فیزیک 1 _مهندسی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 438, \"title\": \"فیزیک 1 _مهندسی\", \"about\": \"حرکت و برهم‌کنش اجسام با قوانین مکانیک کلاسیک توصیف می‌شود. برای جسمی روی سطح شیب‌دار، نتایج تحلیل نیرو و انرژی را مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: بردار و حرکت دوبعدی\", \"فصل ۲: قوانین نیوتن و اصطکاک\", \"فصل ۳: کار و پایستگی انرژی\", \"فصل ۴: تکانه و برخورد\", \"فصل ۵: گشتاور و حرکت دورانی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "439 تربیت بدنی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/439"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 439 تربیت بدنی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 439, \"title\": \"تربیت بدنی\", \"about\": \"اصول فعالیت بدنی ایمن و متناسب با توان فردی را یاد می‌گیرید. با ثبت شدت ادراک‌شده و مدت تمرین، برنامه هفتگی خود را ارزیابی می‌کنید.\", \"chapters\": [\"فصل ۱: ارزیابی اولیه آمادگی بدنی\", \"فصل ۲: گرم‌کردن و تحرک مفاصل\", \"فصل ۳: استقامت قلبی و تنفسی\", \"فصل ۴: قدرت و انعطاف‌پذیری\", \"فصل ۵: سردکردن و پایش پیشرفت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "440 ریاضی عمومی2_مهندسی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/440"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 440 ریاضی عمومی2_مهندسی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 440, \"title\": \"ریاضی عمومی2_مهندسی\", \"about\": \"توابع چندمتغیره و میدان‌های برداری را در فضا بررسی می‌کنید. با استفاده از گرادیان، جهت بیشترین افزایش دما روی یک صفحه را پیدا می‌کنید.\", \"chapters\": [\"فصل ۱: بردار، خط و صفحه در فضا\", \"فصل ۲: مشتق جزئی و گرادیان\", \"فصل ۳: بهینه‌سازی مقید و ضرایب لاگرانژ\", \"فصل ۴: انتگرال چندگانه و تغییر مختصات\", \"فصل ۵: انتگرال خطی و قضیه گرین\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "441 فارسی عمومی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/441"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 441 فارسی عمومی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 441, \"title\": \"فارسی عمومی\", \"about\": \"خوانش متون فارسی را با تمرین بیان دقیق اندیشه پیوند می‌دهید. با مقایسه یک روایت منظوم و یک متن منثور، اثر زبان و زاویه دید را توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: تحول زبان و ادب فارسی\", \"فصل ۲: خوانش شعر کلاسیک\", \"فصل ۳: نثر تاریخی و داستانی\", \"فصل ۴: شعر و داستان معاصر\", \"فصل ۵: نقد کوتاه و بازنویسی متن\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "442 فیزیک2 _ مهندسی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/442"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 442 فیزیک2 _ مهندسی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 442, \"title\": \"فیزیک2 _ مهندسی\", \"about\": \"پدیده‌های الکتریکی و مغناطیسی را از بار ساکن تا میدان متغیر دنبال می‌کنید. با تغییر شار عبوری از حلقه، جهت جریان القایی را پیش‌بینی می‌کنید.\", \"chapters\": [\"فصل ۱: بار و میدان الکتریکی\", \"فصل ۲: قانون گاوس و پتانسیل\", \"فصل ۳: خازن و جریان مستقیم\", \"فصل ۴: نیروی مغناطیسی و قانون آمپر\", \"فصل ۵: القای فارادی و قانون لنز\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "443 کارگاه عمومی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/443"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 443 کارگاه عمومی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 443, \"title\": \"کارگاه عمومی\", \"about\": \"مهارت‌های پایه ساخت قطعه و کار ایمن با ابزار را زیر نظر مربی تمرین می‌کنید. ابعاد قطعه ساخته‌شده را با نقشه و حدود مجاز خطا مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: حفاظت فردی و نظم کارگاه\", \"فصل ۲: نقشه‌خوانی و اندازه‌گیری\", \"فصل ۳: انتخاب ماده و خط‌کشی\", \"فصل ۴: برش، سوراخ‌کاری و پرداخت\", \"فصل ۵: مونتاژ و کنترل ابعاد\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "444 آزفیزیک 2 _ مهندسی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/444"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 444 آزفیزیک 2 _ مهندسی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 444, \"title\": \"آزفیزیک 2 _ مهندسی\", \"about\": \"قوانین الکتریسیته و مغناطیس را با اندازه‌گیری تجربی می‌آزمایید. ثابت زمانی مدار RC را از نمودار تخلیه به دست می‌آورید و عدم قطعیت آن را گزارش می‌کنید.\", \"chapters\": [\"فصل ۱: ابزار اندازه‌گیری و عدم قطعیت\", \"فصل ۲: رسم خطوط هم‌پتانسیل\", \"فصل ۳: آزمون قانون اهم\", \"فصل ۴: ثبت منحنی شارژ و تخلیه\", \"فصل ۵: اندازه‌گیری میدان سیم‌پیچ\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "445 آمار و احتمالات مهندسی (کامپیوتر)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/445"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 445 آمار و احتمالات مهندسی (کامپیوتر)\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 445, \"title\": \"آمار و احتمالات مهندسی (کامپیوتر)\", \"about\": \"از احتمال و آمار برای تصمیم‌گیری بر پایه داده‌های محدود استفاده می‌کنید. با نمونه‌گیری از زمان پاسخ یک سرویس، فاصله اطمینان میانگین را برآورد می‌کنید.\", \"chapters\": [\"فصل ۱: احتمال شرطی و قاعده بیز\", \"فصل ۲: متغیر تصادفی و توزیع‌های پرکاربرد\", \"فصل ۳: امید، واریانس و همبستگی\", \"فصل ۴: نمونه‌گیری و قضیه حد مرکزی\", \"فصل ۵: برآورد و آزمون فرض\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "446 آیین زندگی (اخلاق کاربردی)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/446"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 446 آیین زندگی (اخلاق کاربردی)\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 446, \"title\": \"آیین زندگی (اخلاق کاربردی)\", \"about\": \"تعارض میان ارزش‌ها در زندگی روزمره و محیط دانشگاه را تحلیل می‌کنید. درباره انتشار اطلاعات خصوصی یک همکلاسی، پیامدها و مسئولیت افراد را می‌سنجید.\", \"chapters\": [\"فصل ۱: تشخیص مسئله اخلاقی\", \"فصل ۲: صداقت و امانت علمی\", \"فصل ۳: حریم خصوصی و ارتباط دیجیتال\", \"فصل ۴: انصاف در روابط و همکاری\", \"فصل ۵: تصمیم‌گیری در تعارض منافع\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "447 معادلات دیفرانسیل _مهندسی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/447"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 447 معادلات دیفرانسیل _مهندسی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 447, \"title\": \"معادلات دیفرانسیل _مهندسی\", \"about\": \"روابط میان کمیت‌ها و نرخ تغییرشان را به معادله تبدیل می‌کنید. برای یک نوسانگر میرا، اثر شرایط اولیه و شدت میرایی را روی پاسخ مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: مدل‌سازی و مسئله مقدار اولیه\", \"فصل ۲: معادلات مرتبه اول\", \"فصل ۳: معادلات خطی مرتبه دوم\", \"فصل ۴: تبدیل لاپلاس\", \"فصل ۵: دستگاه معادلات و پایداری\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "448 مهارت های نرم شغلی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/448"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 448 مهارت های نرم شغلی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 448, \"title\": \"مهارت های نرم شغلی\", \"about\": \"مهارت ارتباط و همکاری در تیم‌های حرفه‌ای را تمرین می‌کنید. در یک جلسه شبیه‌سازی‌شده، اختلاف بر سر اولویت وظایف را به توافقی قابل پیگیری می‌رسانید.\", \"chapters\": [\"فصل ۱: خودشناسی و هدف شغلی\", \"فصل ۲: گوش‌دادن فعال و بازخورد\", \"فصل ۳: تقسیم کار و مدیریت زمان\", \"فصل ۴: مذاکره و حل تعارض\", \"فصل ۵: رزومه و مصاحبه رفتاری\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "449 ورزش1",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/449"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 449 ورزش1\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 449, \"title\": \"ورزش1\", \"about\": \"فنون پایه یک رشته ورزشی منتخب را در شرایط کنترل‌شده فرا می‌گیرید. با ثبت دقت اجرای یک مهارت، پیشرفت خود را طی چند جلسه مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: قوانین و ایمنی رشته\", \"فصل ۲: آمادگی اختصاصی\", \"فصل ۳: وضعیت بدن و جابه‌جایی\", \"فصل ۴: تمرین تکنیک‌های پایه\", \"فصل ۵: اجرای ساده و ارزیابی مهارت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "450 آمادگی در برابر حوادث و سوانح",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/450"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 450 آمادگی در برابر حوادث و سوانح\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 450, \"title\": \"آمادگی در برابر حوادث و سوانح\", \"about\": \"برای مواجهه فردی و خانوادگی با سوانح برنامه‌ریزی می‌کنید. برای محل سکونت خود، مسیر خروج، محل تجمع و شیوه ارتباط اضطراری را مشخص می‌کنید.\", \"chapters\": [\"فصل ۱: شناخت مخاطرات محلی\", \"فصل ۲: کاهش خطر در خانه و دانشگاه\", \"فصل ۳: تجهیزات و ارتباط اضطراری\", \"فصل ۴: رفتار ایمن در زلزله و آتش‌سوزی\", \"فصل ۵: تمرین تخلیه و بازبینی آمادگی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "451 تفسیر موضوعی قرآن",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/451"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 451 تفسیر موضوعی قرآن\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 451, \"title\": \"تفسیر موضوعی قرآن\", \"about\": \"شیوه مطالعه آیات مرتبط با یک موضوع را با توجه به بافت هر آیه می‌آموزید. برای موضوع عدالت، برداشت دو تفسیر را با ذکر شواهد مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: تفسیر موضوعی و ترتیبی\", \"فصل ۲: انتخاب کلیدواژه و گردآوری آیات\", \"فصل ۳: سیاق و پیوند معنایی آیات\", \"فصل ۴: انسان و مسئولیت در قرآن\", \"فصل ۵: مطالعه تطبیقی آیات عدالت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "452 روش پژوهش و ارائه",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/452"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 452 روش پژوهش و ارائه\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 452, \"title\": \"روش پژوهش و ارائه\", \"about\": \"یک پرسش پژوهشی را از مرور منابع تا ارائه یافته‌ها پیگیری می‌کنید. برای مقایسه دو الگوریتم، معیار ارزیابی و روش تکرار آزمایش را در گزارش توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: صورت‌بندی سؤال و فرضیه\", \"فصل ۲: جست‌وجو و ارزیابی مقاله\", \"فصل ۳: طراحی مطالعه و گردآوری داده\", \"فصل ۴: ارجاع‌دهی و نگارش علمی\", \"فصل ۵: نمودار، ارائه شفاهی و پاسخ به نقد\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "453 معماری کامپیوتر",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/453"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 453 معماری کامپیوتر\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 453, \"title\": \"معماری کامپیوتر\", \"about\": \"ارتباط میان دستورهای برنامه و اجزای پردازنده را بررسی می‌کنید. با تحلیل یک دنباله دستور، تعداد توقف‌های خط لوله و اثر آن بر کارایی را محاسبه می‌کنید.\", \"chapters\": [\"فصل ۱: مجموعه دستور و شیوه آدرس‌دهی\", \"فصل ۲: مسیر داده و واحد کنترل\", \"فصل ۳: خط لوله و مخاطرات آن\", \"فصل ۴: حافظه نهان و محلی‌بودن دسترسی\", \"فصل ۵: ورودی و خروجی و سنجش کارایی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "454 نظریه زبانهاو ماشین ها",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/454"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 454 نظریه زبانهاو ماشین ها\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 454, \"title\": \"نظریه زبانهاو ماشین ها\", \"about\": \"توان و محدودیت مدل‌های محاسبه را از طریق زبان‌های صوری مطالعه می‌کنید. برای رشته‌های دارای پرانتز متوازن، گرامر و ماشین پشته‌ای طراحی می‌کنید.\", \"chapters\": [\"فصل ۱: الفبا، رشته و زبان\", \"فصل ۲: عبارت منظم و ماشین متناهی\", \"فصل ۳: لم تزریق و محدودیت زبان منظم\", \"فصل ۴: گرامر مستقل از متن و ماشین پشته‌ای\", \"فصل ۵: ماشین تورینگ و تصمیم‌پذیری\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "455 انقلاب اسلامی ایران",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/455"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 455 انقلاب اسلامی ایران\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 455, \"title\": \"انقلاب اسلامی ایران\", \"about\": \"زمینه‌های اجتماعی، اقتصادی و سیاسی انقلاب ۱۳۵۷ را در بستر تاریخ معاصر ایران بررسی می‌کنید. روایت دو منبع درباره یک رویداد را از نظر شواهد و دیدگاه نویسنده می‌سنجید.\", \"chapters\": [\"فصل ۱: نظریه‌های انقلاب و روش تاریخی\", \"فصل ۲: از مشروطه تا دوره پهلوی\", \"فصل ۳: تحولات اقتصادی و نیروهای اجتماعی\", \"فصل ۴: رویدادهای ۱۳۵۶ و ۱۳۵۷\", \"فصل ۵: نهادهای پس از انقلاب و پیامدها\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "456 دانش خانواده و جمعیت",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/456"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 456 دانش خانواده و جمعیت\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 456, \"title\": \"دانش خانواده و جمعیت\", \"about\": \"رابطه تصمیم‌های خانوادگی و تغییرات جمعیتی را بررسی می‌کنید. با خواندن هرم سنی، اثر تغییر ساختار جمعیت بر نیازهای مراقبتی خانواده‌ها را توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: الگوهای خانواده و انتخاب همسر\", \"فصل ۲: گفت‌وگو و تقسیم مسئولیت\", \"فصل ۳: سلامت خانواده و فرزندپروری\", \"فصل ۴: باروری، مرگ‌ومیر و مهاجرت\", \"فصل ۵: سالمندی و سیاست‌های جمعیتی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "457 آزمایشگاه مدارهای الکتریکی و الکترونیکی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/457"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 457 آزمایشگاه مدارهای الکتریکی و الکترونیکی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 457, \"title\": \"آزمایشگاه مدارهای الکتریکی و الکترونیکی\", \"about\": \"تحلیل نظری مدار را با شبیه‌سازی و اندازه‌گیری روی میز آزمایش مقایسه می‌کنید. برای یک تقویت‌کننده، اختلاف بهره اندازه‌گیری‌شده و مقدار محاسباتی را توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: منبع تغذیه و اسیلوسکوپ\", \"فصل ۲: بستن مدار و آزمون قوانین کیرشهف\", \"فصل ۳: پاسخ فرکانسی فیلتر RC\", \"فصل ۴: مشخصه دیود و مدار یکسوساز\", \"فصل ۵: بایاس و بهره تقویت‌کننده ترانزیستوری\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "458 آزمایشگاه مدارهای منطقی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/458"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 458 آزمایشگاه مدارهای منطقی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 458, \"title\": \"آزمایشگاه مدارهای منطقی\", \"about\": \"مدارهای منطقی را می‌سازید و خروجی واقعی را با جدول درستی تطبیق می‌دهید. برای یک شمارنده، توالی خروجی‌ها را ثبت و خطای اتصال را پیدا می‌کنید.\", \"chapters\": [\"فصل ۱: تراز منطقی و کار با تراشه‌ها\", \"فصل ۲: آزمون گیت‌ها و ساده‌سازی\", \"فصل ۳: ساخت جمع‌کننده و انتخابگر\", \"فصل ۴: آزمایش کلاک و فلیپ‌فلاپ\", \"فصل ۵: پیاده‌سازی و عیب‌یابی شمارنده\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "459 تاریخ تحلیلی صدر اسلام",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/459"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 459 تاریخ تحلیلی صدر اسلام\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 459, \"title\": \"تاریخ تحلیلی صدر اسلام\", \"about\": \"شکل‌گیری جامعه نخستین مسلمانان را با مطالعه نقادانه گزارش‌های تاریخی دنبال می‌کنید. با بررسی پیمان مدینه، مناسبات گروه‌های ساکن شهر را تحلیل می‌کنید.\", \"chapters\": [\"فصل ۱: منابع سیره و نقد روایت\", \"فصل ۲: ساختار اجتماعی عربستان پیش از اسلام\", \"فصل ۳: دعوت در مکه و هجرت\", \"فصل ۴: پیمان‌ها و تحولات مدینه\", \"فصل ۵: مسئله جانشینی و خلافت نخستین\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "460 جبر خطی کاربردی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/460"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 460 جبر خطی کاربردی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 460, \"title\": \"جبر خطی کاربردی\", \"about\": \"ماتریس‌ها را برای نمایش تبدیل‌ها و حل مسائل داده‌محور به کار می‌برید. با تقریب کم‌رتبه یک تصویر، رابطه حجم ذخیره‌سازی و خطای بازسازی را می‌سنجید.\", \"chapters\": [\"فصل ۱: حذف گاوسی و دستگاه خطی\", \"فصل ۲: فضای برداری، پایه و رتبه\", \"فصل ۳: تعامد و کمترین مربعات\", \"فصل ۴: مقادیر و بردارهای ویژه\", \"فصل ۵: تجزیه مقادیر منفرد و کاهش بُعد\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "461 آزمایشگاه معماری کامپیوتر",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/461"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 461 آزمایشگاه معماری کامپیوتر\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 461, \"title\": \"آزمایشگاه معماری کامپیوتر\", \"about\": \"عملکرد یک پردازنده ساده را با ساخت و شبیه‌سازی اجزای آن بررسی می‌کنید. مسیر اجرای یک دستور بارگذاری را چرخه‌به‌چرخه در نمودار زمانی دنبال می‌کنید.\", \"chapters\": [\"فصل ۱: محیط شبیه‌سازی و سیگنال‌ها\", \"فصل ۲: طراحی واحد حساب و منطق\", \"فصل ۳: بانک ثبات و حافظه\", \"فصل ۴: اتصال مسیر داده به کنترل\", \"فصل ۵: اجرای برنامه نمونه و تحلیل موج\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "462 طراحی زبان‌های برنامه‌سازی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/462"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 462 طراحی زبان‌های برنامه‌سازی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 462, \"title\": \"طراحی زبان‌های برنامه‌سازی\", \"about\": \"تصمیم‌های طراحی زبان را از نظر خوانایی، ایمنی نوع و رفتار زمان اجرا مقایسه می‌کنید. با اجرای یک مثال در دو زبان، اثر شیوه انتقال پارامتر را نشان می‌دهید.\", \"chapters\": [\"فصل ۱: پارادایم‌ها و معیارهای طراحی\", \"فصل ۲: نحو و معنای برنامه\", \"فصل ۳: انقیاد، دامنه و طول عمر\", \"فصل ۴: سامانه نوع و چندریختی\", \"فصل ۵: توابع، بستارها و انتقال پارامتر\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "463 داده‌کاوی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/463"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 463 داده‌کاوی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 463, \"title\": \"داده‌کاوی\", \"about\": \"از مجموعه داده خام به الگوهایی می‌رسید که بتوان اعتبارشان را سنجید. با تحلیل سبد خرید، قواعدی را که صرفاً حاصل فراوانی یک کالا هستند تشخیص می‌دهید.\", \"chapters\": [\"فصل ۱: پاک‌سازی و تبدیل ویژگی‌ها\", \"فصل ۲: کاوش و مصورسازی داده\", \"فصل ۳: قواعد انجمنی و شاخص بالابر\", \"فصل ۴: خوشه‌بندی و تشخیص نقاط دورافتاده\", \"فصل ۵: طبقه‌بندی و اعتبارسنجی متقابل\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "464 شبکه‌های کامپیوتری",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/464"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 464 شبکه‌های کامپیوتری\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 464, \"title\": \"شبکه‌های کامپیوتری\", \"about\": \"مسیر انتقال داده میان دو برنامه را از رسانه فیزیکی تا لایه کاربرد دنبال می‌کنید. هنگام باز شدن یک صفحه وب، نقش نام دامنه، مسیریابی و انتقال قابل اعتماد را توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: لایه‌بندی و تأخیر انتقال\", \"فصل ۲: اترنت و دسترسی به رسانه\", \"فصل ۳: آدرس‌دهی IP و مسیریابی\", \"فصل ۴: TCP، UDP و کنترل ازدحام\", \"فصل ۵: خدمات DNS و HTTP\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "465 طراحی سیستم‌های دیجیتال",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/465"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 465 طراحی سیستم‌های دیجیتال\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 465, \"title\": \"طراحی سیستم‌های دیجیتال\", \"about\": \"رفتار یک سامانه دیجیتال را در سطح انتقال ثبات توصیف و برای پیاده‌سازی سخت‌افزاری آماده می‌کنید. طراحی یک کنترل‌گر را با آزمون شبیه‌سازی و گزارش زمان‌بندی ارزیابی می‌کنید.\", \"chapters\": [\"فصل ۱: مدل‌سازی RTL و زبان توصیف سخت‌افزار\", \"فصل ۲: تفکیک مسیر داده و کنترل\", \"فصل ۳: طراحی ماشین حالت همگام\", \"فصل ۴: محیط آزمون و پوشش حالت‌ها\", \"فصل ۵: سنتز روی FPGA و قیود زمانی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "466 مهندسی نرم‌افزار",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/466"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 466 مهندسی نرم‌افزار\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 466, \"title\": \"مهندسی نرم‌افزار\", \"about\": \"این درس ادامه تحلیل و طراحی نرم‌افزار است. طرح سامانه انتخاب واحد را در یک تیم به نسخه قابل انتشار تبدیل می‌کنید و با آزمون و بازخورد کاربران، کیفیت تغییرات را می‌سنجید. پیش‌نیاز این درس «تحلیل و طراحی نرم افزار» است.\", \"chapters\": [\"فصل ۱: برنامه‌ریزی تکرارها و برآورد کار\", \"فصل ۲: معماری و الگوهای طراحی\", \"فصل ۳: مدیریت نسخه و بازبینی کد\", \"فصل ۴: آزمون یکپارچگی و تحویل مستمر\", \"فصل ۵: پایش، بازآرایی و نگهداری نرم‌افزار\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "467 آزمایشگاه سیستم‌های عامل",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/467"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 467 آزمایشگاه سیستم‌های عامل\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 467, \"title\": \"آزمایشگاه سیستم‌های عامل\", \"about\": \"سازوکارهای سیستم‌عامل را با برنامه‌های کوچک در محیط لینوکس تجربه می‌کنید. در یک برنامه چندنخی، نتیجه اجرای همزمان را پیش و پس از افزودن قفل مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: پوسته و مجوز فایل\", \"فصل ۲: ایجاد فرایند و اجرای برنامه\", \"فصل ۳: لوله و ارتباط بین فرایندها\", \"فصل ۴: نخ، قفل و متغیر شرطی\", \"فصل ۵: پایش حافظه و مصرف پردازنده\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "468 کارآموزی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/468"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 468 کارآموزی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 468, \"title\": \"کارآموزی\", \"about\": \"دانش دانشگاهی را در محیط حرفه‌ای و زیر نظر سرپرست به کار می‌گیرید. برای یک وظیفه واقعی، نیاز، روش انجام، نتیجه و بازخورد سرپرست را با رعایت محرمانگی مستند می‌کنید.\", \"chapters\": [\"فصل ۱: شناخت سازمان و تعهدات حرفه‌ای\", \"فصل ۲: تعیین هدف و برنامه کار\", \"فصل ۳: اجرای وظایف تحت نظارت\", \"فصل ۴: ثبت فعالیت و دریافت بازخورد\", \"فصل ۵: گزارش نهایی و ارزیابی آموخته‌ها\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "469 هوش مصنوعی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/469"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 469 هوش مصنوعی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 469, \"title\": \"هوش مصنوعی\", \"about\": \"مسئله را از دید یک عامل هوشمند صورت‌بندی می‌کنید و روش تصمیم‌گیری مناسب را می‌سنجید. در مسیریابی، اثر تابع ابتکاری بر تعداد حالت‌های بررسی‌شده را مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: عامل، محیط و فضای حالت\", \"فصل ۲: جست‌وجوی ناآگاهانه و A*\", \"فصل ۳: بازی‌ها و ارضای محدودیت\", \"فصل ۴: بازنمایی دانش و استنتاج احتمالی\", \"فصل ۵: مبانی یادگیری از نمونه\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "470 پروژه کارشناسی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/470"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 470 پروژه کارشناسی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 470, \"title\": \"پروژه کارشناسی\", \"about\": \"یک مسئله مهندسی را با راهنمایی استاد از تعریف تا دفاع نهایی پیش می‌برید. برای داوری نتیجه، معیار موفقیت را پیش از اجرا تعیین و شواهد دستیابی به آن را ارائه می‌کنید.\", \"chapters\": [\"فصل ۱: تعریف مسئله و طرح پیشنهادی\", \"فصل ۲: مرور کارهای مرتبط و امکان‌سنجی\", \"فصل ۳: طراحی و اجرای راه‌حل\", \"فصل ۴: آزمون، تحلیل نتیجه و محدودیت‌ها\", \"فصل ۵: تحویل مستندات و دفاع\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "471 بازیابی اطلاعات",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/471"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 471 بازیابی اطلاعات\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 471, \"title\": \"بازیابی اطلاعات\", \"about\": \"روش یافتن و رتبه‌بندی اسناد مرتبط با پرس‌وجوی کاربر را فرا می‌گیرید. روی مجموعه‌ای از متون فارسی، اثر یکسان‌سازی حروف و نیم‌فاصله را بر کیفیت جست‌وجو می‌سنجید.\", \"chapters\": [\"فصل ۱: نرمال‌سازی متن و توکن‌سازی\", \"فصل ۲: نمایه معکوس و جست‌وجوی بولی\", \"فصل ۳: مدل برداری و وزن TF-IDF\", \"فصل ۴: رتبه‌بندی BM25 و بازخورد ارتباط\", \"فصل ۵: ارزیابی با دقت، بازیابی و MAP\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "472 آزمایشگاه شبکه‌های کامپیوتری",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/472"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 472 آزمایشگاه شبکه‌های کامپیوتری\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 472, \"title\": \"آزمایشگاه شبکه‌های کامپیوتری\", \"about\": \"یک شبکه کوچک آزمایشگاهی را پیکربندی و صحت ارتباط اجزای آن را بررسی می‌کنید. با تحلیل بسته‌های تولیدشده در آزمایشگاه، منشأ اختلال در تبدیل نام را تشخیص می‌دهید.\", \"chapters\": [\"فصل ۱: توپولوژی و اتصال تجهیزات\", \"فصل ۲: زیرشبکه‌بندی و تنظیم نشانی\", \"فصل ۳: سوئیچ و شبکه محلی مجازی\", \"فصل ۴: مسیریابی و خدمات DHCP و DNS\", \"فصل ۵: مشاهده بسته‌ها و مستندسازی عیب‌یابی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "473 علوم و معارف دفاع مقدس و مقاومت",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/473"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 473 علوم و معارف دفاع مقدس و مقاومت\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 473, \"title\": \"علوم و معارف دفاع مقدس و مقاومت\", \"about\": \"جنگ ایران و عراق را از منظر تاریخ، جغرافیا و سازمان اجتماعی بررسی می‌کنید. برای یک مقطع جنگ، نقشه، گزارش رسمی و روایت محلی را در کنار هم می‌خوانید.\", \"chapters\": [\"فصل ۱: پیشینه اختلافات و آغاز جنگ\", \"فصل ۲: جغرافیا و مراحل جنگ\", \"فصل ۳: پشتیبانی و مشارکت اجتماعی\", \"فصل ۴: دیپلماسی و قطعنامه ۵۹۸\", \"فصل ۵: مفهوم مقاومت و پیامدهای پس از جنگ\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "474 امنیت سیستم‌های کامپیوتری",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/474"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 474 امنیت سیستم‌های کامپیوتری\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 474, \"title\": \"امنیت سیستم‌های کامپیوتری\", \"about\": \"اصول حفاظت از داده و خدمات را در طراحی و بهره‌برداری سامانه‌ها می‌آموزید. برای یک سامانه آموزشی، مجوزهای نقش‌های مختلف و روال بازیابی پس از حادثه را طراحی می‌کنید.\", \"chapters\": [\"فصل ۱: دارایی‌ها و مدل تهدید\", \"فصل ۲: احراز هویت و کمترین سطح دسترسی\", \"فصل ۳: حفاظت از داده و مدیریت کلید\", \"فصل ۴: برنامه‌نویسی امن و به‌روزرسانی\", \"فصل ۵: ثبت رویداد، پاسخ و بازیابی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "475 سیستم‌های نهفته و بی‌درنگ",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/475"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 475 سیستم‌های نهفته و بی‌درنگ\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 475, \"title\": \"سیستم‌های نهفته و بی‌درنگ\", \"about\": \"برای سامانه‌ای با حافظه و زمان محدود، تعامل نرم‌افزار و سخت‌افزار را طراحی می‌کنید. در یک پایشگر دما، تأخیر خواندن حسگر و رعایت مهلت پاسخ را اندازه می‌گیرید.\", \"chapters\": [\"فصل ۱: ریزکنترل‌گر و ورودی و خروجی\", \"فصل ۲: وقفه، تایمر و نمونه‌برداری\", \"فصل ۳: رابط حسگر و گذرگاه ارتباطی\", \"فصل ۴: وظایف دوره‌ای و زمان‌بندی بی‌درنگ\", \"فصل ۵: تحلیل تأخیر و مصرف انرژی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "476 اندیشه اسلامی ۲ (نبوت و امامت)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/476"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 476 اندیشه اسلامی ۲ (نبوت و امامت)\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 476, \"title\": \"اندیشه اسلامی ۲ (نبوت و امامت)\", \"about\": \"در ادامه مباحث خداشناسی، مسئله هدایت و مرجعیت دینی را در کلام اسلامی بررسی می‌کنید. استدلال‌های عقلی و نقلی درباره ضرورت نبوت را دسته‌بندی می‌کنید. پیش‌نیاز این درس «اندیشه اسلامی 1(مبدأ و معاد)» است.\", \"chapters\": [\"فصل ۱: نیاز به هدایت و نبوت\", \"فصل ۲: وحی، معجزه و عصمت\", \"فصل ۳: خاتمیت و جایگاه قرآن\", \"فصل ۴: امامت و دیدگاه‌های جانشینی\", \"فصل ۵: غیبت و انتظار در اندیشه شیعی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "477 انسان در اسلام",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/477"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 477 انسان در اسلام\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 477, \"title\": \"انسان در اسلام\", \"about\": \"تصویر انسان در متون اسلامی را از منظر کرامت، آزادی و غایت زندگی می‌خوانید. با تحلیل یک موقعیت انتخاب اخلاقی، پیوند اختیار و پاسخ‌گویی را توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: روش‌های انسان‌شناسی اسلامی\", \"فصل ۲: جسم، روح و فطرت\", \"فصل ۳: کرامت و ظرفیت‌های انسانی\", \"فصل ۴: اراده، اختیار و مسئولیت\", \"فصل ۵: معنای زندگی و کمال\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "478 حقوق اجتماعی و سیاسی در اسلام",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/478"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 478 حقوق اجتماعی و سیاسی در اسلام\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 478, \"title\": \"حقوق اجتماعی و سیاسی در اسلام\", \"about\": \"رابطه حقوق فرد، جامعه و حکومت را در منابع و دیدگاه‌های اسلامی بررسی می‌کنید. برای موضوع مشارکت عمومی، مبانی و حدود یک حق را از متن استخراج می‌کنید.\", \"chapters\": [\"فصل ۱: منابع و مفهوم حق و تکلیف\", \"فصل ۲: عدالت و برابری اجتماعی\", \"فصل ۳: آزادی و حدود مسئولیت\", \"فصل ۴: شورا و مشارکت سیاسی\", \"فصل ۵: حقوق متقابل مردم و حاکمان\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "479 فلسفه اخلاق (با تکیه بر مباحث تربیتی)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/479"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 479 فلسفه اخلاق (با تکیه بر مباحث تربیتی)\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 479, \"title\": \"فلسفه اخلاق (با تکیه بر مباحث تربیتی)\", \"about\": \"معیار داوری اخلاقی را در نظریه‌های مختلف با تأکید بر تربیت مقایسه می‌کنید. یک تصمیم آموزشی را از منظر وظیفه، پیامد و فضیلت تحلیل می‌کنید.\", \"chapters\": [\"فصل ۱: مفاهیم ارزش و الزام\", \"فصل ۲: واقع‌گرایی و نسبی‌گرایی اخلاقی\", \"فصل ۳: وظیفه‌گرایی و پیامدگرایی\", \"فصل ۴: فضیلت و شکل‌گیری منش\", \"فصل ۵: تربیت اخلاقی و نقش الگو\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "480 اخلاق اسلامی (مبانی و مفاهیم)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/480"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 480 اخلاق اسلامی (مبانی و مفاهیم)\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 480, \"title\": \"اخلاق اسلامی (مبانی و مفاهیم)\", \"about\": \"مبانی فضیلت و رذیلت را در منابع اخلاق اسلامی مطالعه می‌کنید. در بررسی یک رفتار، نقش نیت، عادت و پیامد اجتماعی آن را از هم تفکیک می‌کنید.\", \"chapters\": [\"فصل ۱: منابع و غایت اخلاق اسلامی\", \"فصل ۲: نیت و ارزش عمل\", \"فصل ۳: قوای نفس و اعتدال\", \"فصل ۴: فضایل و آسیب‌های اخلاقی\", \"فصل ۵: خودارزیابی و اصلاح عادت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "481 عرفان عملی اسلام",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/481"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 481 عرفان عملی اسلام\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 481, \"title\": \"عرفان عملی اسلام\", \"about\": \"اصطلاحات سیر و سلوک را در متون عرفانی اسلامی مطالعه می‌کنید. با خواندن دو متن درباره توکل، تفاوت برداشت نویسندگان از نسبت کوشش و اعتماد را توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: عرفان نظری و عملی\", \"فصل ۲: منزل، مقام و حال\", \"فصل ۳: توبه، مراقبه و محاسبه\", \"فصل ۴: صبر، توکل و رضا\", \"فصل ۵: خوانش انتقادی متون سلوکی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "482 آشنایی با قانون اساسی جمهوری اسلامی ایران",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/482"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 482 آشنایی با قانون اساسی جمهوری اسلامی ایران\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 482, \"title\": \"آشنایی با قانون اساسی جمهوری اسلامی ایران\", \"about\": \"ساختار حکومت و حقوق ملت را با مراجعه مستقیم به اصول قانون اساسی بررسی می‌کنید. مسیر یک مصوبه را از طرح در مجلس تا بررسی و ابلاغ ترسیم می‌کنید.\", \"chapters\": [\"فصل ۱: تدوین و بازنگری قانون اساسی\", \"فصل ۲: حقوق ملت و آزادی‌های عمومی\", \"فصل ۳: صلاحیت قوای سه‌گانه\", \"فصل ۴: قانون‌گذاری و نظارت بر مصوبات\", \"فصل ۵: شوراها و سازوکارهای پاسخ‌گویی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "483 اندیشه سیاسی حضرت امام خمینی (ره)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/483"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 483 اندیشه سیاسی حضرت امام خمینی (ره)\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 483, \"title\": \"اندیشه سیاسی حضرت امام خمینی (ره)\", \"about\": \"مفاهیم اصلی اندیشه سیاسی امام خمینی را در زمینه تاریخی نوشته‌ها و سخنرانی‌های او می‌خوانید. برای یک مفهوم، کاربرد آن را در دو دوره زمانی مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: زمینه تاریخی و منابع دست اول\", \"فصل ۲: دین و سیاست\", \"فصل ۳: نظریه ولایت فقیه\", \"فصل ۴: جمهوریت و نقش مردم\", \"فصل ۵: استقلال و سیاست خارجی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "484 تاریخ امامت",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/484"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 484 تاریخ امامت\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 484, \"title\": \"تاریخ امامت\", \"about\": \"سیر تاریخی امامت شیعه را در بستر تحولات سیاسی و فرهنگی بررسی می‌کنید. با تنظیم خط زمانی، تفاوت شرایط فعالیت علمی و اجتماعی امامان را توضیح می‌دهید.\", \"chapters\": [\"فصل ۱: منابع تاریخ امامت و جانشینی\", \"فصل ۲: دوران امام علی و امام حسن\", \"فصل ۳: واقعه کربلا و پیامدهای آن\", \"فصل ۴: فعالیت علمی در دوره اموی و عباسی\", \"فصل ۵: شبکه وکالت و آغاز غیبت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "485 تاریخ فرهنگ و تمدن اسلام و ایران",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/485"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 485 تاریخ فرهنگ و تمدن اسلام و ایران\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 485, \"title\": \"تاریخ فرهنگ و تمدن اسلام و ایران\", \"about\": \"تبادل دانش، هنر و نهادهای فرهنگی میان ایران و جهان اسلام را دنبال می‌کنید. مسیر انتقال یک اثر علمی را از ترجمه تا شرح و آموزش بازسازی می‌کنید.\", \"chapters\": [\"فصل ۱: فرهنگ، تمدن و منابع تاریخی\", \"فصل ۲: میراث ایران و ورود اسلام\", \"فصل ۳: نهضت ترجمه و مراکز دانش\", \"فصل ۴: هنر، معماری و شهر ایرانی\", \"فصل ۵: تحولات فرهنگی از صفویه تا دوران معاصر\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "486 تفسیر موضوعی نهج‌البلاغه",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/486"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 486 تفسیر موضوعی نهج‌البلاغه\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 486, \"title\": \"تفسیر موضوعی نهج‌البلاغه\", \"about\": \"مضامین مشترک خطبه‌ها، نامه‌ها و حکمت‌های نهج‌البلاغه را در بافت هر متن بررسی می‌کنید. برای موضوع عدالت، فرازهایی از عهدنامه مالک اشتر را با یکی از خطبه‌ها مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: گردآوری و ساختار نهج‌البلاغه\", \"فصل ۲: واژه‌شناسی و مقایسه ترجمه‌ها\", \"فصل ۳: توحید و انسان‌شناسی\", \"فصل ۴: اخلاق فردی و روابط اجتماعی\", \"فصل ۵: عدالت و مسئولیت کارگزاران\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "487 آشنایی با ارزش‌های دفاع مقدس",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/487"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 487 آشنایی با ارزش‌های دفاع مقدس\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 487, \"title\": \"آشنایی با ارزش‌های دفاع مقدس\", \"about\": \"تجربه زیسته مردم در جنگ ایران و عراق را از دریچه خاطرات، ادبیات و هنر مطالعه می‌کنید. برای تحلیل همیاری داوطلبانه، روایت شفاهی را با یک سند هم‌زمان می‌سنجید.\", \"chapters\": [\"فصل ۱: تاریخ شفاهی و اعتبار خاطره\", \"فصل ۲: همبستگی و مشارکت داوطلبانه\", \"فصل ۳: تجربه خانواده‌ها و آوارگی\", \"فصل ۴: بازنمایی ایثار در هنر و ادبیات\", \"فصل ۵: حافظه جمعی و انتقال بین‌نسلی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "488 آشنایی با کلیات حقوق شهروندی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/488"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 488 آشنایی با کلیات حقوق شهروندی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 488, \"title\": \"آشنایی با کلیات حقوق شهروندی\", \"about\": \"با حقوق و مسئولیت‌های شهروندان در موقعیت‌های روزمره آشنا می‌شوید. برای یک مسئله خدمات شهری، مرجع رسیدگی و مدارک لازم برای ثبت درخواست را شناسایی می‌کنید.\", \"chapters\": [\"فصل ۱: مفهوم شهروندی و منابع حقوق\", \"فصل ۲: برابری و کرامت انسانی\", \"فصل ۳: حریم خصوصی و دسترسی به اطلاعات\", \"فصل ۴: حقوق مصرف‌کننده و خدمات عمومی\", \"فصل ۵: اعتراض اداری و پیگیری شکایت\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "489 آیین نگارش",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/489"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 489 آیین نگارش\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 489, \"title\": \"آیین نگارش\", \"about\": \"متن فارسی را متناسب با هدف و مخاطب سازمان می‌دهید. یک گزارش پراکنده را با اصلاح ساختار بندها، حذف ابهام و یکدست‌سازی رسم‌الخط بازنویسی می‌کنید.\", \"chapters\": [\"فصل ۱: طرح اولیه و شناخت مخاطب\", \"فصل ۲: ساخت جمله و رفع ابهام\", \"فصل ۳: انسجام بند و پیوند مطالب\", \"فصل ۴: رسم‌الخط و نشانه‌گذاری\", \"فصل ۵: ویرایش نامه و گزارش اداری\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "490 استانداردسازی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/490"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 490 استانداردسازی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 490, \"title\": \"استانداردسازی\", \"about\": \"مسیر تبدیل نیازهای فنی به الزامات قابل سنجش را بررسی می‌کنید. برای یک محصول نمونه، یک بند استاندارد را به معیار پذیرش و روش ارزیابی تبدیل می‌کنید.\", \"chapters\": [\"فصل ۱: استاندارد و مقررات فنی\", \"فصل ۲: نهادهای ملی و بین‌المللی\", \"فصل ۳: تدوین و بازنگری استاندارد\", \"فصل ۴: اندازه‌گیری و قابلیت ردیابی\", \"فصل ۵: ارزیابی انطباق و گواهی\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "491 شناخت محیط زیست",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/491"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 491 شناخت محیط زیست\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 491, \"title\": \"شناخت محیط زیست\", \"about\": \"رابطه فعالیت انسانی، منابع طبیعی و سلامت اکوسیستم را مطالعه می‌کنید. با بررسی چرخه عمر یک گوشی، راه‌های کاهش پسماند الکترونیکی را اولویت‌بندی می‌کنید.\", \"chapters\": [\"فصل ۱: اکوسیستم و تنوع زیستی\", \"فصل ۲: چرخه آب و کربن\", \"فصل ۳: آلودگی هوا، آب و خاک\", \"فصل ۴: تغییر اقلیم و مصرف انرژی\", \"فصل ۵: چرخه عمر محصول و مدیریت پسماند\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "492 کارآفرینی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/492"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 492 کارآفرینی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 492, \"title\": \"کارآفرینی\", \"about\": \"یک مسئله مشتری را به فرضیه کسب‌وکار قابل آزمون تبدیل می‌کنید. با مصاحبه و ساخت نمونه اولیه، شواهد تقاضا را پیش از سرمایه‌گذاری بررسی می‌کنید.\", \"chapters\": [\"فصل ۱: شناسایی فرصت و بخش‌بندی مشتری\", \"فصل ۲: مصاحبه و اعتبارسنجی مسئله\", \"فصل ۳: ارزش پیشنهادی و مدل درآمد\", \"فصل ۴: حداقل محصول پذیرفتنی و بازخورد\", \"فصل ۵: هزینه، نقطه سربه‌سر و ارائه طرح\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "493 مدیریت بحران",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/493"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 493 مدیریت بحران\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 493, \"title\": \"مدیریت بحران\", \"about\": \"هماهنگی سازمانی پیش، حین و پس از بحران را تمرین می‌کنید. در سناریوی قطع خدمات دانشگاه، وظایف تیم‌ها و ترتیب بازگرداندن خدمات ضروری را تعیین می‌کنید.\", \"chapters\": [\"فصل ۱: ارزیابی خطر و آسیب‌پذیری\", \"فصل ۲: کاهش ریسک و تداوم فعالیت\", \"فصل ۳: ساختار فرماندهی و تخصیص منابع\", \"فصل ۴: اطلاع‌رسانی و هماهنگی پاسخ\", \"فصل ۵: بازتوانی و مرور پس از بحران\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "494 مهارت‌های زندگی دانشجویی",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/494"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 494 مهارت‌های زندگی دانشجویی\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 494, \"title\": \"مهارت‌های زندگی دانشجویی\", \"about\": \"برای مدیریت زمان، فشار تحصیلی و روابط دانشگاهی راهکار عملی پیدا می‌کنید. با ثبت یک هفته فعالیت، برنامه مطالعه و استراحت خود را برای فصل امتحان اصلاح می‌کنید.\", \"chapters\": [\"فصل ۱: سازگاری با دانشگاه و منابع حمایتی\", \"فصل ۲: هدف‌گذاری و برنامه هفتگی\", \"فصل ۳: یادگیری فعال و مرور فاصله‌دار\", \"فصل ۴: گفت‌وگو و مرزبندی در روابط\", \"فصل ۵: مدیریت فشار و کمک‌گرفتن\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "495 ورزش ۲",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/495"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 495 ورزش ۲\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 495, \"title\": \"ورزش ۲\", \"about\": \"مهارت‌های رشته منتخب را در شرایط متغیر و با تصمیم‌گیری سریع‌تر تمرین می‌کنید. کیفیت اجرای یک تکنیک را در تمرین انفرادی و رقابت محدود مقایسه می‌کنید.\", \"chapters\": [\"فصل ۱: مرور فنون و سنجش مهارت\", \"فصل ۲: هماهنگی و چابکی اختصاصی\", \"فصل ۳: ترکیب تکنیک‌ها در حرکت\", \"فصل ۴: انتخاب تاکتیک در موقعیت متغیر\", \"فصل ۵: رقابت تمرینی و بازخورد همتا\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "496 ورزش ۳",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/course-details/496"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 | 496 ورزش ۳\", function(){",
+              "pm.response.to.have.status(200);",
+              "const data=pm.response.json();",
+              "const expected={\"id\": 496, \"title\": \"ورزش ۳\", \"about\": \"برای بهبود عملکرد مستقل در رشته منتخب، تمرین و رقابت را برنامه‌ریزی می‌کنید. با تحلیل نتایج یک رقابت، هدف و حجم تمرین دوره بعد را تعیین می‌کنید.\", \"chapters\": [\"فصل ۱: تحلیل عملکرد و تعیین هدف\", \"فصل ۲: طراحی چرخه تمرین اختصاصی\", \"فصل ۳: مدیریت خستگی و بازیابی\", \"فصل ۴: راهبرد رقابت و داوری\", \"فصل ۵: تحلیل نتیجه و اصلاح برنامه\"]};",
+              "for(const key of Object.keys(expected)) pm.expect(data[key],key).to.eql(expected[key]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
